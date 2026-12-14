@@ -4,15 +4,19 @@ import { Heart, Upload, CalendarHeart, ShieldCheck, Hand, Link2Off } from 'lucid
 import { ExampleScreen } from '@/components/examples/toss-screen-examples';
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://wesee-nu.vercel.app'),
   title: '같이봄 — 둘이 쓴 돈, 한눈에',
   description: '커플 연결하고 토스 소비 캘린더·카테고리별 소비 화면만 올리면, 부부 가계부를 한눈에 볼 수 있어요.',
   openGraph: {
     title: '같이봄 — 둘이 쓴 돈, 한눈에',
     description: '커플 연결하고 캡처 두 장만 올리면 부부 가계부 완성. 수동 입력도, 계좌 연결도 없어요.',
     type: 'website',
-    images: [{ url: '/examples/home.webp', width: 786, height: 1704 }],
+    url: '/intro',
+    siteName: '같이봄',
+    images: [{ url: '/og-intro.jpg', width: 1200, height: 630, alt: '같이봄 — 둘이 쓴 돈, 캡처 두 장으로 같이 봐요' }],
     locale: 'ko_KR',
   },
+  twitter: { card: 'summary_large_image', images: ['/og-intro.jpg'] },
 };
 
 const STEPS = [
