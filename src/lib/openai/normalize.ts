@@ -21,7 +21,7 @@ export interface RawTossScreen {
   year: number | null;
   month: number | null;
   monthTotalShown: number | null;
-  days: Array<{ day: number; income: number; expense: number }>;
+  days: Array<{ row: number; day: number; income: number; expense: number }>;
   categories: Array<{ name: string; amount: number }>;
 }
 
@@ -30,6 +30,19 @@ const toAmount = (v: unknown) => Math.max(0, Math.round(Math.abs(Number(v) || 0)
 /** 해당 월의 마지막 날 */
 function lastDayOf(year: number, month: number) {
   return new Date(year, month, 0).getDate();
+}
+
+/**
+ * 캘린더 칸이 해당 월인지 그리드 줄 번호로 판별.
+ * 토스 캘린더는 첫 줄에 지난달 말일, 마지막 줄들에 다음달 초가 흐리게 금액과 함께 보인다.
+ * - 첫 줄(row 0)의 이번 달 날짜는 1~7일뿐 → 8 이상이면 지난달
+ * - 넷째 줄(row 3)부터 이번 달 날짜는 15일 이상 → 14 이하면 다음달
+ */
+export function isDayInMonth(row: number, day: number, maxDay: number): boolean {
+  if (!(day >= 1 && day <= maxDay)) return false;
+  if (row === 0 && day > 7) return false;
+  if (row >= 3 && day < 15) return false;
+  return true;
 }
 
 /**
@@ -46,7 +59,7 @@ export function mergeCalendarScreens(
   for (const screen of screens) {
     for (const d of screen.days ?? []) {
       const day = Math.trunc(Number(d.day));
-      if (!(day >= 1 && day <= maxDay)) continue; // 지난달·다음달 칸
+      if (!isDayInMonth(Math.trunc(Number(d.row)), day, maxDay)) continue; // 지난달·다음달 칸
       const income = toAmount(d.income);
       const expense = toAmount(d.expense);
       if (!income && !expense) continue;

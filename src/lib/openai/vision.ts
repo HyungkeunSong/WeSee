@@ -23,8 +23,9 @@ const TOSS_SCREEN_SCHEMA = {
         items: {
           type: 'object',
           additionalProperties: false,
-          required: ['day', 'income', 'expense'],
+          required: ['row', 'day', 'income', 'expense'],
           properties: {
+            row: { type: 'integer' },
             day: { type: 'integer' },
             income: { type: 'integer' },
             expense: { type: 'integer' },
