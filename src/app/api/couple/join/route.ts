@@ -5,7 +5,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
+import { createClient, createServiceRoleClient } from '@/lib/supabase/server';
 
 export async function POST(request: NextRequest) {
   try {
@@ -30,16 +30,19 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    console.log('[JOIN] 초대 코드 조회 시작:', inviteCode.toUpperCase());
+
+    // 초대 코드 조회·연결은 서버(관리자 권한)에서만 한다.
+    // DB 규칙은 커플 구성원만 커플 행을 보고 고칠 수 있게 막혀 있어서,
+    // 외부에서 대기 중인 초대 코드 목록을 보거나 가로챌 수 없다.
+    const admin = createServiceRoleClient();
 
     // 초대 코드로 커플 찾기
-    const { data: couple, error: findError } = await supabase
+    const { data: couple, error: findError } = await admin
       .from('couples')
       .select('*')
       .eq('invite_code', inviteCode.toUpperCase())
       .single();
 
-    console.log('[JOIN] 조회 결과:', { couple, findError });
 
     if (findError || !couple) {
       console.error('[JOIN] 초대 코드를 찾을 수 없음:', findError);
@@ -72,7 +75,8 @@ export async function POST(request: NextRequest) {
     console.log('[JOIN] 커플 업데이트 시작');
 
     // 커플 연결
-    const { data: updateData, error: updateError } = await supabase
+    // 아직 대기 중이고 자리가 비어 있을 때만 연결 (동시에 두 명이 들어오는 경우 방지)
+    const { data: updateData, error: updateError } = await admin
       .from('couples')
       .update({
         user2_id: user.id,
@@ -80,9 +84,10 @@ export async function POST(request: NextRequest) {
         connected_at: new Date().toISOString(),
       })
       .eq('id', couple.id)
-      .select();
+      .eq('status', 'pending')
+      .is('user2_id', null)
+      .select('id');
 
-    console.log('[JOIN] 업데이트 결과:', { updateData, updateError });
 
     if (updateError) {
       console.error('[JOIN] 커플 연결 오류:', updateError);
@@ -96,12 +101,12 @@ export async function POST(request: NextRequest) {
     if (!updateData || updateData.length === 0) {
       console.error('[JOIN] 업데이트된 행이 없음 (RLS 정책 문제일 수 있음)');
       return NextResponse.json(
-        { error: '커플 연결 권한이 없습니다. RLS 정책을 확인해주세요.' },
-        { status: 403 }
+        { error: '이미 다른 사용자와 연결된 초대 코드입니다.' },
+        { status: 409 }
       );
     }
 
-    console.log('[JOIN] 커플 연결 완료!', updateData[0]);
+    console.log('[JOIN] 커플 연결 완료');
 
     return NextResponse.json({
       success: true,
