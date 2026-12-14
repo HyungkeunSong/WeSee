@@ -72,7 +72,6 @@ export default function IntroPage() {
             <Link href="/login" className="py-2 text-sm text-gray-500">
               이미 계정이 있어요
             </Link>
-            <ShareButton className="mx-auto mt-1" />
           </div>
         </section>
 
