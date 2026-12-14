@@ -1,11 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Heart, Upload, CalendarHeart, ShieldCheck, Hand, Link2Off } from 'lucide-react';
-import {
-  CombinedCalendarExample,
-  TossCalendarExample,
-  TossCategoryExample,
-} from '@/components/examples/toss-screen-examples';
+import { ExampleScreen } from '@/components/examples/toss-screen-examples';
 
 export const metadata: Metadata = {
   title: '같이봄 — 둘이 쓴 돈, 한눈에',
@@ -14,6 +10,7 @@ export const metadata: Metadata = {
     title: '같이봄 — 둘이 쓴 돈, 한눈에',
     description: '커플 연결하고 캡처 두 장만 올리면 부부 가계부 완성. 수동 입력도, 계좌 연결도 없어요.',
     type: 'website',
+    images: [{ url: '/examples/home.webp', width: 786, height: 1704 }],
     locale: 'ko_KR',
   },
 };
@@ -74,9 +71,11 @@ export default function IntroPage() {
         </section>
 
         {/* 결과 미리보기 */}
-        <section className="mt-8 rounded-3xl bg-gradient-to-b from-[#FFF0F5] to-[#EBF4FF] px-6 py-8">
-          <CombinedCalendarExample />
-          <p className="mt-4 text-center text-sm text-gray-600">나와 배우자의 소비가 날짜별로 합쳐져요</p>
+        <section className="mt-8 rounded-3xl bg-gradient-to-b from-[#FFF0F5] to-[#EBF4FF] px-5 pt-8 pb-6">
+          <div className="grid grid-cols-2 gap-3">
+            <ExampleScreen shot="home" label="둘의 소비를 한 캘린더에" />
+            <ExampleScreen shot="analysis" label="카테고리별로 한눈에" className="mt-8" />
+          </div>
         </section>
 
         {/* 사용 방법 */}
@@ -101,10 +100,10 @@ export default function IntroPage() {
         {/* 캡처 예시 */}
         <section className="mt-12">
           <h2 className="text-xl font-bold text-gray-900">올리는 화면은 이 두 장</h2>
-          <p className="mt-1 text-sm text-gray-500">캡처 순서는 상관없어요. 예시의 숫자는 실제 데이터가 아니에요.</p>
+          <p className="mt-1 text-sm text-gray-500">캡처 순서는 상관없어요. 예시 화면의 숫자와 인물은 모두 가상이에요.</p>
           <div className="mt-5 grid grid-cols-2 gap-4">
-            <TossCalendarExample label="소비 캘린더" />
-            <TossCategoryExample label="카테고리별 소비" />
+            <ExampleScreen shot="tossCalendar" label="소비 캘린더" />
+            <ExampleScreen shot="tossCategory" label="카테고리별 소비" />
           </div>
         </section>
 
