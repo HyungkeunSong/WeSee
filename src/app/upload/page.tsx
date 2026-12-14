@@ -6,6 +6,7 @@ import { ko } from 'date-fns/locale';
 import { X, ChevronDown, Check, Loader2, ImagePlus } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import RecognitionReview from '@/components/recognition-review';
+import { TossCalendarExample, TossCategoryExample } from '@/components/examples/toss-screen-examples';
 import { MAX_IMAGES, uploadActions, useUploadStore, type PickedImage } from '@/lib/upload/upload-store';
 
 
@@ -126,6 +127,33 @@ function latestDateForMonth(month: number): Date {
 }
 
 
+/** 어떤 화면을 캡처하는지 예시 (숫자는 가짜) */
+function CaptureGuide({ defaultOpen }: { defaultOpen: boolean }) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <div className="bg-white rounded-2xl shadow-sm border border-gray-100">
+      <button onClick={() => setOpen(!open)} className="w-full flex items-center justify-between px-4 py-3">
+        <span className="text-sm font-medium text-gray-900">어떤 화면을 캡처하나요?</span>
+        <ChevronDown size={18} className={`text-gray-400 transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && (
+        <div className="px-4 pb-4">
+          <div className="grid grid-cols-2 gap-3">
+            <TossCalendarExample label="① 소비 캘린더" />
+            <TossCategoryExample label="② 카테고리별 소비" />
+          </div>
+          <ol className="mt-4 space-y-1.5 text-xs text-gray-600 leading-relaxed list-decimal pl-4">
+            <li>토스에서 이번 달 소비 캘린더 화면을 열고, 월 합계와 날짜 칸이 다 보이게 캡처</li>
+            <li>같은 화면의 <b>분석</b>에서 카테고리별 금액 목록을 캡처 (길면 나눠서 여러 장)</li>
+            <li>위의 월 선택이 캡처한 달과 같은지 확인하고 올리기</li>
+          </ol>
+          <p className="mt-2 text-[11px] text-gray-400">예시의 숫자는 실제 데이터가 아니에요.</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function UploadPage() {
   const today = new Date();
   const queryClient = useQueryClient();
@@ -236,6 +264,8 @@ export default function UploadPage() {
                   )}
                 </div>
               </div>
+
+              <CaptureGuide defaultOpen={images.length === 0} />
 
               <ImagePicker
                 images={images}

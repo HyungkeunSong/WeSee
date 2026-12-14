@@ -122,6 +122,11 @@ function LoginForm() {
               회원가입
             </Link>
           </div>
+          <div className="mt-3 text-center text-sm">
+            <Link href="/intro" className="text-gray-400 hover:text-gray-600">
+              같이봄이 처음이라면? 소개 보기
+            </Link>
+          </div>
         </div>
       </div>
     </div>
