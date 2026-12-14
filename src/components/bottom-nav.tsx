@@ -29,8 +29,9 @@ export default function BottomNav() {
     <nav 
       className="flex-none bg-white border-t border-gray-100 touch-none select-none"
       style={{
-        paddingBottom: 'env(safe-area-inset-bottom, 0px)',
-        height: 'calc(56px + env(safe-area-inset-bottom, 0px))'
+        // --nav-safe-bottom: globals.css 참고 (예전 홈 화면 앱 보정 시 0)
+        paddingBottom: 'var(--nav-safe-bottom)',
+        height: 'calc(56px + var(--nav-safe-bottom))'
       }}
     >
       <div className="flex items-center max-w-lg mx-auto px-2 h-[56px]">

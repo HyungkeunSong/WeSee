@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 :root {
+  --nav-safe-bottom: env(safe-area-inset-bottom, 0px);
   --background: #ffffff;
   --foreground: #171717;
 }
@@ -17,6 +18,11 @@
     --background: #0a0a0a;
     --foreground: #ededed;
   }
+}
+
+/* 예전 설정으로 홈 화면에 추가된 iOS 앱: 하단 59pt가 안 그려지고 홈 인디케이터 자리를 덮음 (layout.tsx) */
+html[data-short-viewport] {
+  --nav-safe-bottom: 0px;
 }
 
 html, body {
