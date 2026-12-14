@@ -20,12 +20,15 @@ export function ExampleScreen({ shot, label, className = '' }: { shot: ExampleSh
   const { src, alt } = SHOTS[shot];
   return (
     <figure className={`flex flex-col items-center gap-2 ${className}`}>
-      <div className="w-full rounded-[16%/7.4%] bg-[#1d1d1f] p-[3.2%] shadow-[0_10px_30px_rgba(0,0,0,0.15)] ring-1 ring-[#3a3a3c]">
-        <div className="relative overflow-hidden rounded-[13%/6%] bg-white">
+      {/* 바깥: 밝은 티타늄 테두리 1겹 → 안쪽: 얇은 검정 베젤 → 화면 */}
+      <div className="w-full rounded-[15%/7%] bg-gradient-to-b from-[#e3e4e8] to-[#b9bcc3] p-[0.9%] shadow-[0_6px_20px_rgba(0,0,0,0.08)]">
+        <div className="rounded-[14.2%/6.6%] bg-[#111] p-[1.6%]">
+          <div className="relative overflow-hidden rounded-[12.8%/5.9%] bg-white">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={src} alt={alt} width={393} height={852} loading="lazy" className="block h-auto w-full" />
           {/* 다이내믹 아일랜드: 393pt 화면 기준 126×37pt, 위에서 11pt */}
-          <div className="absolute left-1/2 top-[1.3%] h-[4.35%] w-[32%] -translate-x-1/2 rounded-full bg-black" />
+            <div className="absolute left-1/2 top-[1.3%] h-[4.35%] w-[32%] -translate-x-1/2 rounded-full bg-black" />
+          </div>
         </div>
       </div>
       {label && <figcaption className="text-xs font-medium text-gray-600">{label}</figcaption>}
