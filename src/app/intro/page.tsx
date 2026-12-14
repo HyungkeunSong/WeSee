@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Heart, Upload, CalendarHeart, ShieldCheck, Hand, Link2Off } from 'lucide-react';
+import { ShareButton } from '@/components/share-button';
 import { ExampleScreen } from '@/components/examples/toss-screen-examples';
 
 export const metadata: Metadata = {
@@ -71,6 +72,7 @@ export default function IntroPage() {
             <Link href="/login" className="py-2 text-sm text-gray-500">
               이미 계정이 있어요
             </Link>
+            <ShareButton className="mx-auto mt-1" />
           </div>
         </section>
 
@@ -133,6 +135,7 @@ export default function IntroPage() {
           >
             같이봄 시작하기
           </Link>
+          <ShareButton className="mt-3 w-full" />
           <p className="mt-6 text-[11px] leading-relaxed text-gray-400">
             같이봄은 개인이 만든 서비스로 토스(비바리퍼블리카)와 관련이 없어요.
             <br />
