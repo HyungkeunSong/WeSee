@@ -35,8 +35,8 @@ export async function POST(request: NextRequest) {
     const fileExt = file.name.split('.').pop();
     const timestamp = Date.now();
     
-    // 파일 경로: avatars/{user_id}/{timestamp}.{ext}
-    const filePath = `avatars/${user.id}/${timestamp}.${fileExt}`;
+    // 파일 경로: avatars 버킷 / {user_id}/{timestamp}.{ext}
+    const filePath = `${user.id}/${timestamp}.${fileExt}`;
 
     // File을 ArrayBuffer로 변환
     const arrayBuffer = await file.arrayBuffer();
@@ -44,7 +44,7 @@ export async function POST(request: NextRequest) {
 
     // Supabase Storage에 업로드
     const { data: uploadData, error: uploadError } = await supabase.storage
-      .from('financial-images')
+      .from('avatars')
       .upload(filePath, buffer, {
         contentType: file.type,
         upsert: false,
@@ -63,7 +63,7 @@ export async function POST(request: NextRequest) {
 
     // Public URL 생성
     const { data: { publicUrl } } = supabase.storage
-      .from('financial-images')
+      .from('avatars')
       .getPublicUrl(filePath);
 
     // 프로필에 avatar_url 업데이트

@@ -6,71 +6,29 @@
 
 ```
 prompts/
-├── README.md                      # 이 파일
-├── index.ts                       # 프롬프트 export 및 설정
-├── calendar-image-prompt.ts       # 월간 캘린더 이미지 분석 프롬프트
-└── analysis-image-prompt.ts       # 소비분석 이미지 분석 프롬프트
+├── README.md               # 이 파일
+├── index.ts                # 프롬프트 export, 모델 설정
+└── toss-screen-prompt.ts   # 토스 캡처 한 장 분석 (화면 종류 자동 판별)
 ```
 
-## 프롬프트 종류
+관련 코드
+- `src/lib/openai/vision.ts`: JSON 스키마(Structured Outputs)로 캡처 한 장 분석
+- `src/lib/openai/normalize.ts`: 여러 장 병합(겹친 줄은 한 번만), 월 범위 필터, 토스 합계 대조
+- `src/lib/financial/categories.ts`: 토스 카테고리 목록, 소비/금융 이동 구분
 
-### 1. Calendar Image Prompt (캘린더 이미지)
-- **파일**: `calendar-image-prompt.ts`
-- **목적**: 토스 월간 수입/지출 캘린더 화면 분석
-- **추출 데이터**:
-  - 날짜별 수입/지출 금액
-  - 월 총 수입/지출/순수입
-- **출력 형식**: `{ year, month, dailyTransactions, summary }`
+## 처리 흐름
 
-### 2. Analysis Image Prompt (소비분석 이미지)
-- **파일**: `analysis-image-prompt.ts`
-- **목적**: 토스 월간 소비분석 화면 분석
-- **추출 데이터**:
-  - 카테고리별 소비 금액
-  - 카테고리별 비율 (%)
-- **출력 형식**: `{ year, month, totalExpense, categoryAnalysis }`
-
-## 사용 방법
-
-```typescript
-import { 
-  CALENDAR_IMAGE_PROMPT, 
-  ANALYSIS_IMAGE_PROMPT,
-  GPT_CONFIG,
-  getPromptByImageType,
-  ImageType 
-} from '@/lib/prompts';
-
-// 방법 1: 직접 import
-const calendarPrompt = CALENDAR_IMAGE_PROMPT;
-
-// 방법 2: 타입으로 선택
-const prompt = getPromptByImageType(ImageType.CALENDAR);
-
-// GPT API 호출 예시
-const response = await openai.chat.completions.create({
-  ...GPT_CONFIG,
-  messages: [
-    {
-      role: 'user',
-      content: [
-        { type: 'text', text: CALENDAR_IMAGE_PROMPT },
-        { 
-          type: 'image_url', 
-          image_url: { url: imageUrl } 
-        }
-      ]
-    }
-  ]
-});
-```
+1. 캡처마다 `screenType`(calendar / category / other)과 월을 판별
+2. other가 있거나 두 종류 중 하나가 없으면 422, 캡처 월이 선택한 월과 다르면 409 (저장 전 차단)
+3. 캘린더·카테고리를 각각 병합해 저장, 토스 상단 합계와 일별 지출 합계를 `data.check`에 기록
+4. 합계가 다르면 업로드 화면에서 확인·수정 화면을 보여줌
 
 ## GPT 모델 설정
 
-- **모델**: gpt-5.2 (사용자 지정)
-- **Temperature**: 0 (일관성 최대화)
-- **Response Format**: JSON Object
-- **Max Tokens**: 4096
+- **모델**: gpt-5.4-mini 기본 (gpt-5.2와 정확도 같고 약 1.3초 빠름, 2026-12 실측), `OPENAI_VISION_MODEL` 환경변수로 교체
+- **Response Format**: Structured Outputs(JSON 스키마, `vision.ts`)
+- **이미지**: `detail: 'high'`
+- 모델은 화면에 보이는 값만 읽고, 합계·비율·월 범위 검증은 `src/lib/openai/normalize.ts`에서 계산
 
 ## 프롬프트 최적화 가이드
 
@@ -111,6 +69,12 @@ const response = await openai.chat.completions.create({
 - 성공적인 응답은 캐싱하여 재사용
 
 ## 변경 이력
+
+- 2026-12-14: 캡처 여러 장 + 화면 종류 자동 판별, 프롬프트 하나로 통합
+- 2026-12-14: 토스 새 UI 대응
+  - 캘린더: 연도 미표시, 다음달 날짜(흐린 1~5일)에도 금액이 보여 제외 규칙 추가, 빨간 금액도 지출
+  - 카테고리별 소비: 퍼센트 표시 사라짐 → 비율은 코드에서 계산
+  - JSON 스키마 강제 + 합계 코드 계산 + 상단 월 합계와 대조
 
 - 2026-01-12: 초기 프롬프트 작성
   - 캘린더 이미지 프롬프트

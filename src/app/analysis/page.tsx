@@ -5,6 +5,7 @@ import { format, subMonths } from 'date-fns';
 import { ko } from 'date-fns/locale';
 import { TrendingUp, TrendingDown, ChevronDown, Loader2, X, Upload } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { isTransferCategory } from '@/lib/financial/categories';
 
 interface CategoryData {
   amount: number;
@@ -143,15 +144,26 @@ export default function AnalysisPage() {
     return availableMonths.has(monthKey);
   };
 
-  const getCategoryList = () => {
-    if (!financialData) return [];
-    return Object.entries(financialData.combinedData.categoryAnalysis)
-      .filter(([_, data]) => data.amount > 0)
-      .sort(([_, a], [__, b]) => b.amount - a.amount)
-      .slice(0, 10);
+  // 소비와 금융 이동(이체·카드대금 등)을 나누고, 비율은 각 묶음 안에서 다시 계산
+  const getCategoryGroups = () => {
+    if (!financialData) return { spending: [], transfers: [], spendingTotal: 0, transferTotal: 0 };
+    const all = Object.entries(financialData.combinedData.categoryAnalysis)
+      .filter(([, data]) => data.amount > 0)
+      .sort(([, a], [, b]) => b.amount - a.amount);
+    const withShare = (rows: [string, CategoryData][]) => {
+      const total = rows.reduce((s, [, d]) => s + d.amount, 0);
+      return {
+        total,
+        rows: rows.map(([name, d]) => [name, { amount: d.amount, percentage: total ? (d.amount / total) * 100 : 0 }] as [string, CategoryData]),
+      };
+    };
+    const spending = withShare(all.filter(([name]) => !isTransferCategory(name)));
+    const transfers = withShare(all.filter(([name]) => isTransferCategory(name)));
+    return { spending: spending.rows, transfers: transfers.rows, spendingTotal: spending.total, transferTotal: transfers.total };
   };
 
-  const categoryList = getCategoryList();
+  const { spending: categoryList, transfers: transferList, spendingTotal, transferTotal } = getCategoryGroups();
+  const [showTransfers, setShowTransfers] = useState(false);
   const summary = financialData?.combinedData.summary;
 
   const formatCurrency = (amount: number) => {
@@ -261,6 +273,11 @@ export default function AnalysisPage() {
                       </p>
                     )}
                   </div>
+                  {!isLoading && transferTotal > 0 && (
+                    <p className="text-xs text-gray-400 mt-1">
+                      이체·카드대금 등 {formatCurrency(transferTotal)} 포함 · 실제 소비 {formatCurrency(spendingTotal)}
+                    </p>
+                  )}
                 </div>
                 <div className={`w-12 h-12 rounded-full flex items-center justify-center ${hasNoData ? 'bg-gray-100' : 'bg-red-50'}`}>
                   <TrendingDown className={hasNoData ? 'text-gray-300' : 'text-red-500'} size={24} />
@@ -324,7 +341,15 @@ export default function AnalysisPage() {
           <div className="p-4 pt-0">
             <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
               <div className="px-5 py-4 border-b border-gray-100">
-                <h2 className="text-lg font-bold text-gray-900">카테고리별 소비</h2>
+                <div className="flex items-baseline justify-between">
+                  <h2 className="text-lg font-bold text-gray-900">카테고리별 소비</h2>
+                  {!isLoading && spendingTotal > 0 && (
+                    <span className="text-sm font-semibold text-gray-500">{formatCurrency(spendingTotal)}</span>
+                  )}
+                </div>
+                {!isLoading && transferTotal > 0 && (
+                  <p className="text-xs text-gray-400 mt-1">이체·카드대금 같은 돈의 이동은 아래에 따로 모았어요</p>
+                )}
               </div>
 
               {isLoading ? (
@@ -373,6 +398,32 @@ export default function AnalysisPage() {
                       </div>
                     </div>
                   ))}
+                </div>
+              )}
+
+              {/* 금융 이동 — 소비 합계에서 제외 */}
+              {!isLoading && transferList.length > 0 && (
+                <div className="border-t border-gray-100">
+                  <button
+                    onClick={() => setShowTransfers(!showTransfers)}
+                    className="w-full px-5 py-4 flex items-center justify-between"
+                  >
+                    <span className="text-sm font-medium text-gray-500">금융 이동 (소비에서 제외)</span>
+                    <span className="flex items-center gap-1 text-sm font-semibold text-gray-500">
+                      {formatCurrency(transferTotal)}
+                      <ChevronDown size={16} className={`transition-transform ${showTransfers ? 'rotate-180' : ''}`} />
+                    </span>
+                  </button>
+                  {showTransfers && (
+                    <div className="divide-y divide-gray-100 bg-gray-50/60">
+                      {transferList.map(([category, data]) => (
+                        <div key={category} className="px-5 py-3 flex items-center justify-between">
+                          <span className="text-sm text-gray-600">{category}</span>
+                          <span className="text-sm font-semibold text-gray-700">{formatCurrency(data.amount)}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
             </div>

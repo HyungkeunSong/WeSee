@@ -7,7 +7,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient, createServiceRoleClient } from '@/lib/supabase/server';
 import { mergeCoupleData } from '@/lib/financial/merge';
-import type { FinancialRecordsResponse, IndividualDataMap } from '@/types/financial';
+import { buildCategoryAnalysis } from '@/lib/openai/normalize';
+import type { FinancialRecordsResponse, IndividualDataMap, FinancialData, DailyTransactionsMap } from '@/types/financial';
 
 export async function GET(request: NextRequest) {
   try {
@@ -141,5 +142,90 @@ export async function GET(request: NextRequest) {
       { error: '서버 오류가 발생했습니다.' },
       { status: 500 }
     );
+  }
+}
+
+/**
+ * PUT /api/financial-records
+ *
+ * 업로드 후 확인 화면에서 사용자가 고친 값을 저장한다. 합계·비율은 서버에서 다시 계산.
+ * body: { year, month, dailyTransactions: {day: {income, expense}}, categories: {name: amount} }
+ */
+export async function PUT(request: NextRequest) {
+  try {
+    const supabase = await createClient();
+    const { data: { user }, error: authError } = await supabase.auth.getUser();
+    if (authError || !user) {
+      return NextResponse.json({ error: '인증이 필요합니다.' }, { status: 401 });
+    }
+
+    const body = await request.json();
+    const { year, month } = body as { year: number; month: number };
+    if (!year || !month || month < 1 || month > 12) {
+      return NextResponse.json({ error: '올바른 연도와 월을 입력해주세요.' }, { status: 400 });
+    }
+
+    const { data: record, error: findError } = await supabase
+      .from('financial_records')
+      .select('id, data')
+      .eq('user_id', user.id)
+      .eq('year', year)
+      .eq('month', month)
+      .single();
+    if (findError || !record) {
+      return NextResponse.json({ error: '수정할 데이터가 없습니다.' }, { status: 404 });
+    }
+
+    const toAmount = (v: unknown) => Math.max(0, Math.round(Number(v) || 0));
+    const maxDay = new Date(year, month, 0).getDate();
+
+    const dailyTransactions: DailyTransactionsMap = {};
+    for (const [day, v] of Object.entries((body.dailyTransactions ?? {}) as Record<string, { income?: number; expense?: number }>)) {
+      const d = Number(day);
+      if (!Number.isInteger(d) || d < 1 || d > maxDay) continue;
+      const income = toAmount(v?.income);
+      const expense = toAmount(v?.expense);
+      if (income || expense) dailyTransactions[d] = { income, expense };
+    }
+
+    const amounts: Record<string, number> = {};
+    for (const [name, amount] of Object.entries((body.categories ?? {}) as Record<string, number>)) {
+      const n = name.trim();
+      if (n) amounts[n] = toAmount(amount);
+    }
+    const categoryAnalysis = buildCategoryAnalysis(amounts);
+
+    const values = Object.values(dailyTransactions);
+    const totalIncome = values.reduce((s, d) => s + d.income, 0);
+    const totalExpense = values.reduce((s, d) => s + d.expense, 0);
+    const prev = record.data as FinancialData;
+    const prevCheck = prev.check;
+
+    const data: FinancialData = {
+      ...prev,
+      summary: { totalIncome, totalExpense, netIncome: totalIncome - totalExpense },
+      dailyTransactions,
+      categoryAnalysis,
+      check: {
+        tossTotalShown: prevCheck?.tossTotalShown ?? null,
+        expenseSum: totalExpense,
+        totalMatched: prevCheck?.tossTotalShown == null ? null : prevCheck.tossTotalShown === totalExpense,
+        categorySum: Object.values(categoryAnalysis).reduce((s, c) => s + c.amount, 0),
+        editedAt: new Date().toISOString(),
+      },
+    };
+
+    const { error: updateError } = await supabase
+      .from('financial_records')
+      .update({ data, updated_at: new Date().toISOString() })
+      .eq('id', record.id);
+    if (updateError) {
+      return NextResponse.json({ error: '저장에 실패했습니다.', details: updateError.message }, { status: 500 });
+    }
+
+    return NextResponse.json({ success: true, data });
+  } catch (error) {
+    console.error('재무 데이터 수정 오류:', error);
+    return NextResponse.json({ error: '서버 오류가 발생했습니다.' }, { status: 500 });
   }
 }

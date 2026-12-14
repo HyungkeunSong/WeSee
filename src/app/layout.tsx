@@ -38,6 +38,34 @@ export const viewport: Viewport = {
   themeColor: '#ffffff',
 };
 
+/**
+ * iOS 홈 화면 앱(standalone + black-translucent)에서 뷰포트 높이가
+ * 상태바 높이(다이내믹 아일랜드 기기 59pt)만큼 짧게 잡히는 문제 보정.
+ * 앱 화면이 실제로 차지하는 높이(= 화면 전체)를 --app-height로 넘긴다.
+ * 백그라운드 복귀·회전 때 값이 다시 틀어지므로 해당 이벤트마다 재계산.
+ */
+const APP_HEIGHT_SCRIPT = `(function(){
+  var d=document.documentElement;
+  function isIOSStandalone(){
+    return (navigator.standalone===true||matchMedia('(display-mode: standalone)').matches)
+      && /iPhone|iPod/.test(navigator.userAgent);
+  }
+  function set(){
+    var h=window.innerHeight;
+    if(isIOSStandalone()){
+      var portrait=matchMedia('(orientation: portrait)').matches;
+      var sh=portrait?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);
+      h=Math.max(h,sh);
+    }
+    d.style.setProperty('--app-height',h+'px');
+  }
+  set();
+  addEventListener('resize',set);
+  addEventListener('pageshow',set);
+  addEventListener('orientationchange',function(){setTimeout(set,300);});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden){set();setTimeout(set,300);}});
+})();`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -45,6 +73,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ko">
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: APP_HEIGHT_SCRIPT }} />
+      </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >

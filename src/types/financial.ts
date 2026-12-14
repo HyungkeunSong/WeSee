@@ -36,6 +36,15 @@ export interface MonthlySummary {
   netIncome: number;
 }
 
+// 인식 결과 검증 정보 (업로드 후 확인 화면에서 사용)
+export interface RecognitionCheck {
+  tossTotalShown: number | null; // 토스 캘린더 상단 월 합계(절댓값). 못 읽었으면 null
+  expenseSum: number; // 일별 지출 합계
+  totalMatched: boolean | null; // 둘이 같은지. 비교 불가면 null
+  categorySum: number; // 카테고리 금액 합계
+  editedAt?: string; // 사용자가 직접 수정한 시각
+}
+
 // 재무 기록 데이터 (JSONB에 저장될 구조)
 export interface FinancialData {
   summary: MonthlySummary;
@@ -43,6 +52,7 @@ export interface FinancialData {
   categoryAnalysis: CategoryAnalysisMap;
   uploadedAt: string;
   recognitionMethod: string;
+  check?: RecognitionCheck;
 }
 
 // DB financial_records 테이블 구조
