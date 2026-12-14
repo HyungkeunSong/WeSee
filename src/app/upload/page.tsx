@@ -4,70 +4,10 @@ import { useState, useEffect, useRef } from 'react';
 import { format, subMonths } from 'date-fns';
 import { ko } from 'date-fns/locale';
 import { X, ChevronDown, Check, Loader2, ImagePlus } from 'lucide-react';
-import { compressImage, type CompressedImage } from '@/lib/image-utils';
 import { useQueryClient } from '@tanstack/react-query';
-import { createClient } from '@/lib/supabase/client';
 import RecognitionReview from '@/components/recognition-review';
-import type { FinancialData } from '@/types/financial';
+import { MAX_IMAGES, uploadActions, useUploadStore, type PickedImage } from '@/lib/upload/upload-store';
 
-/** 화면이 다시 보일 때까지 대기 (백그라운드에서는 iOS가 네트워크를 끊음) */
-function waitUntilVisible(): Promise<void> {
-  if (document.visibilityState === 'visible') return Promise.resolve();
-  return new Promise((resolve) => {
-    const onChange = () => {
-      if (document.visibilityState === 'visible') {
-        document.removeEventListener('visibilitychange', onChange);
-        resolve();
-      }
-    };
-    document.addEventListener('visibilitychange', onChange);
-  });
-}
-
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-/** 실패하면 화면이 보일 때 다시 시도 (최대 3회) */
-async function withRetry<T>(fn: () => Promise<T>, attempts = 3): Promise<T> {
-  let lastError: unknown;
-  for (let i = 0; i < attempts; i++) {
-    try {
-      await waitUntilVisible();
-      return await fn();
-    } catch (e) {
-      lastError = e;
-      await sleep(800 * (i + 1));
-    }
-  }
-  throw lastError;
-}
-
-/** 서버가 분석 결과를 저장했는지 updated_at 변화로 확인 (화면이 보이는 동안 최대 90초) */
-async function waitForSave(
-  getUpdatedAt: () => Promise<string | null>,
-  prevUpdatedAt: string | null
-): Promise<boolean> {
-  let waited = 0;
-  while (waited < 90_000) {
-    await waitUntilVisible();
-    try {
-      if ((await getUpdatedAt()) !== prevUpdatedAt) return true;
-    } catch {
-      // 복귀 직후 네트워크가 아직 안 붙었을 수 있음
-    }
-    await sleep(2000);
-    waited += 2000;
-  }
-  return false;
-}
-
-
-const MAX_IMAGES = 6;
-
-interface PickedImage {
-  id: string;
-  preview: string;
-  compressed: CompressedImage | null;
-}
 
 /** 토스 캡처 여러 장 선택 (종류·순서는 서버에서 자동 판별) */
 function ImagePicker({
@@ -177,6 +117,7 @@ function ProcessStep({ step, currentStep, label, isError }: ProcessStepProps) {
 }
 
 
+
 /** 캡처에서 읽은 달 → 오늘 기준 가장 최근의 (연, 월) */
 function latestDateForMonth(month: number): Date {
   const now = new Date();
@@ -184,33 +125,23 @@ function latestDateForMonth(month: number): Date {
   return new Date(year, month - 1, 1);
 }
 
-type Phase =
-  | { kind: 'idle' }
-  | { kind: 'processing'; step: number }
-  | { kind: 'monthMismatch'; readMonth: number; message: string }
-  | { kind: 'review'; year: number; month: number; data: FinancialData }
-  | { kind: 'done'; message: string };
 
 export default function UploadPage() {
   const today = new Date();
   const queryClient = useQueryClient();
+  const { images, selectedMonth: storedMonth, phase } = useUploadStore();
 
-  // 초기값은 항상 today로 설정 (SSR/CSR 일치)
-  const [selectedMonth, setSelectedMonth] = useState<Date>(today);
-  const [images, setImages] = useState<PickedImage[]>([]);
+  // 기본 월: 저장된 월(localStorage) → 오늘. 초기값은 today로 (SSR/CSR 일치)
+  const [defaultMonth, setDefaultMonth] = useState<Date>(today);
+  const selectedMonth = storedMonth ?? defaultMonth;
   const [showMonthPicker, setShowMonthPicker] = useState(false);
-  const [phase, setPhase] = useState<Phase>({ kind: 'idle' });
-  const [error, setError] = useState('');
   const monthPickerRef = useRef<HTMLDivElement>(null);
-  // 업로드가 끝난 캡처 경로 — 월만 바꿔 재시도할 때 다시 올리지 않음
-  const uploadedPathsRef = useRef<string[] | null>(null);
 
-  // 클라이언트에서 마운트 후 localStorage에서 월 복원
   useEffect(() => {
     const savedMonth = localStorage.getItem('currentMonth');
     if (savedMonth) {
       const [year, month] = savedMonth.split('-').map(Number);
-      setSelectedMonth(new Date(year, month - 1, 1));
+      setDefaultMonth(new Date(year, month - 1, 1));
     }
   }, []);
 
@@ -225,166 +156,25 @@ export default function UploadPage() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [showMonthPicker]);
 
-  // 지난 24개월
-  const availableMonths = Array.from({ length: 24 }, (_, i) => subMonths(today, i));
-
-  const busy = phase.kind === 'processing';
-  const canProcess = images.length >= 2 && images.every((img) => img.compressed) && !busy;
-
-  const addImages = (files: File[]) => {
-    uploadedPathsRef.current = null;
-    const room = MAX_IMAGES - images.length;
-    const picked = files.slice(0, room).map((file) => ({
-      id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
-      file,
-      preview: URL.createObjectURL(file),
-    }));
-    setImages((prev) => [...prev, ...picked.map(({ id, preview }) => ({ id, preview, compressed: null }))]);
-    for (const { id, file } of picked) {
-      compressImage(file)
-        .catch(() => ({ file, originalSize: file.size, compressedSize: file.size, width: 0, height: 0 }))
-        .then((compressed) =>
-          setImages((prev) => prev.map((img) => (img.id === id ? { ...img, compressed } : img)))
-        );
-    }
-  };
-
-  const removeImage = (id: string) => {
-    uploadedPathsRef.current = null;
-    setImages((prev) => {
-      const target = prev.find((img) => img.id === id);
-      if (target) URL.revokeObjectURL(target.preview);
-      return prev.filter((img) => img.id !== id);
-    });
-  };
-
-  const goHome = async (year: number, month: number) => {
-    localStorage.setItem('currentMonth', `${year}-${month}`);
+  const goHome = async () => {
+    uploadActions.finish();
     await queryClient.invalidateQueries({ queryKey: ['financial-records'] });
     window.location.href = '/?refresh=' + Date.now();
   };
 
-  const handleProcess = async (targetMonth: Date = selectedMonth) => {
-    if (busy) return;
-    setError('');
-    setPhase({ kind: 'processing', step: 1 });
+  // 이 화면에서 완료되면 잠깐 결과를 보여주고 홈으로
+  useEffect(() => {
+    if (phase.kind !== 'done') return;
+    const t = setTimeout(goHome, 900);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase.kind]);
 
-    const year = targetMonth.getFullYear();
-    const month = targetMonth.getMonth() + 1;
+  // 지난 24개월
+  const availableMonths = Array.from({ length: 24 }, (_, i) => subMonths(today, i));
 
-    try {
-      const supabase = createClient();
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) {
-        alert('로그인이 필요합니다. 로그인 페이지로 이동합니다.');
-        window.location.href = '/login';
-        return;
-      }
-
-      // 분석 전 레코드의 updated_at — 연결이 끊겼을 때 서버 저장 여부를 이걸로 판별
-      const getRecord = async () => {
-        const { data } = await supabase
-          .from('financial_records')
-          .select('updated_at, data')
-          .eq('user_id', user.id)
-          .eq('year', year)
-          .eq('month', month)
-          .maybeSingle();
-        return data as { updated_at: string; data: FinancialData } | null;
-      };
-      const getUpdatedAt = async () => (await getRecord())?.updated_at ?? null;
-      const prevUpdatedAt = await getUpdatedAt();
-
-      // 1단계: 이미지 업로드 — 비공개 Storage로 직접, 동시에.
-      // 앱을 백그라운드로 보내 끊기면 화면 복귀 후 자동 재시도
-      let paths = uploadedPathsRef.current;
-      if (!paths) {
-        const batch = Date.now();
-        try {
-          paths = await Promise.all(
-            images.map(async (img, i) => {
-              const path = `${user.id}/${year}/${month}/${batch}_${i}.jpg`;
-              await withRetry(async () => {
-                const { error: uploadError } = await supabase.storage
-                  .from('financial-images')
-                  .upload(path, img.compressed!.file, { contentType: 'image/jpeg', upsert: false });
-                // 이전 시도가 실제로는 올라갔는데 응답만 못 받은 경우 → 성공으로 처리
-                if (uploadError && !/exists|duplicate/i.test(uploadError.message)) {
-                  throw new Error(uploadError.message);
-                }
-              });
-              return path;
-            })
-          );
-        } catch (uploadErr) {
-          throw new Error(`이미지 업로드 실패: ${uploadErr instanceof Error ? uploadErr.message : '알 수 없는 오류'}`);
-        }
-        uploadedPathsRef.current = paths;
-      }
-
-      // 2단계: AI 분석·저장. 서버는 연결이 끊겨도 끝까지 진행한다.
-      setPhase({ kind: 'processing', step: 2 });
-
-      let processRes: Response | null = null;
-      try {
-        processRes = await fetch('/api/process-images', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ paths, year, month }),
-        });
-      } catch {
-        processRes = null; // 백그라운드 전환 등으로 응답을 못 받음
-      }
-
-      let saved: FinancialData | null = null;
-
-      if (processRes?.ok) {
-        saved = (await processRes.json()).data as FinancialData;
-      } else if (processRes && processRes.status < 500) {
-        const body = await processRes.json().catch(() => ({}));
-        if (body.code === 'MONTH_MISMATCH') {
-          setPhase({ kind: 'monthMismatch', readMonth: body.readMonth, message: body.error });
-          return;
-        }
-        // 다시 골라 올려야 하는 실패 → 업로드한 캡처는 서버에서 지워짐
-        uploadedPathsRef.current = null;
-        throw new Error(body.details || body.error || 'AI 분석 실패');
-      } else {
-        // 응답이 없거나 서버 오류 → 서버가 실제로 저장했는지 확인
-        let errorMessage = '분석 결과를 확인하지 못했어요. 다시 시도해 주세요.';
-        if (processRes) {
-          const body = await processRes.json().catch(() => ({}));
-          errorMessage = body.details || body.error || errorMessage;
-        }
-        setPhase({ kind: 'processing', step: 3 });
-        const ok = processRes
-          ? (await getUpdatedAt()) !== prevUpdatedAt
-          : await waitForSave(getUpdatedAt, prevUpdatedAt);
-        if (!ok) throw new Error(errorMessage);
-        saved = (await getRecord())?.data ?? null;
-      }
-
-      uploadedPathsRef.current = null;
-      setSelectedMonth(targetMonth);
-
-      // 토스 합계와 맞으면 바로 홈으로, 아니면 확인·수정 화면
-      if (saved?.check?.totalMatched === true) {
-        const total = new Intl.NumberFormat('ko-KR').format(saved.check.tossTotalShown ?? 0);
-        setPhase({ kind: 'done', message: `토스 합계 ${total}원과 일치해요` });
-        setTimeout(() => goHome(year, month), 900);
-      } else if (saved) {
-        setPhase({ kind: 'review', year, month, data: saved });
-      } else {
-        setPhase({ kind: 'done', message: '저장했어요' });
-        setTimeout(() => goHome(year, month), 900);
-      }
-    } catch (err) {
-      console.error('처리 오류:', err);
-      setError(err instanceof Error ? err.message : '알 수 없는 오류가 발생했습니다.');
-      setPhase({ kind: 'idle' });
-    }
-  };
-
+  const busy = phase.kind === 'processing';
+  const canProcess = images.length >= 2 && images.every((img) => img.compressed) && phase.kind === 'idle';
   const processStep = phase.kind === 'processing' ? phase.step : 0;
 
   return (
@@ -402,12 +192,7 @@ export default function UploadPage() {
       <div className="flex-1 overflow-y-auto bg-gray-50 p-4 space-y-4 overscroll-contain">
         <div className="max-w-lg mx-auto w-full space-y-4">
           {phase.kind === 'review' ? (
-            <RecognitionReview
-              year={phase.year}
-              month={phase.month}
-              data={phase.data}
-              onDone={() => goHome(phase.year, phase.month)}
-            />
+            <RecognitionReview year={phase.year} month={phase.month} data={phase.data} onDone={goHome} />
           ) : (
             <>
               {/* 월 선택 */}
@@ -435,7 +220,7 @@ export default function UploadPage() {
                         <button
                           key={m.toISOString()}
                           onClick={() => {
-                            setSelectedMonth(m);
+                            uploadActions.setSelectedMonth(m);
                             setShowMonthPicker(false);
                           }}
                           className={`w-full px-4 py-3 text-left hover:bg-gray-50 transition-colors ${
@@ -452,18 +237,24 @@ export default function UploadPage() {
                 </div>
               </div>
 
-              <ImagePicker images={images} onAdd={addImages} onRemove={removeImage} disabled={busy || phase.kind === 'done'} />
+              <ImagePicker
+                images={images}
+                onAdd={uploadActions.addImages}
+                onRemove={uploadActions.removeImage}
+                disabled={phase.kind !== 'idle' && phase.kind !== 'error'}
+              />
 
-              {/* 처리 버튼 또는 진행 상태 */}
-              {phase.kind === 'idle' && (
+              {(phase.kind === 'idle' || phase.kind === 'error') && (
                 <button
-                  onClick={() => handleProcess()}
-                  disabled={!canProcess}
+                  onClick={() => uploadActions.start(selectedMonth)}
+                  disabled={!canProcess && phase.kind !== 'error'}
                   className={`w-full py-4 rounded-xl font-semibold text-lg transition-colors ${
-                    canProcess ? 'bg-[#3182F6] hover:bg-[#1C6DD0] text-white' : 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                    canProcess || phase.kind === 'error'
+                      ? 'bg-[#3182F6] hover:bg-[#1C6DD0] text-white'
+                      : 'bg-gray-200 text-gray-400 cursor-not-allowed'
                   }`}
                 >
-                  데이터 인식 시작
+                  {phase.kind === 'error' ? '다시 시도' : '데이터 인식 시작'}
                 </button>
               )}
 
@@ -475,7 +266,7 @@ export default function UploadPage() {
                     <ProcessStep step={3} currentStep={processStep} label="저장 결과 확인" />
                   </div>
                   <p className="text-xs text-gray-500 mt-4 text-center">
-                    다른 앱을 써도 분석은 계속돼요. 돌아오면 결과를 확인해요.
+                    다른 탭이나 다른 앱을 봐도 분석은 계속돼요.
                   </p>
                 </div>
               )}
@@ -485,13 +276,13 @@ export default function UploadPage() {
                   <p className="text-sm font-medium text-gray-900">{phase.message}</p>
                   <div className="flex gap-2 mt-3">
                     <button
-                      onClick={() => handleProcess(latestDateForMonth(phase.readMonth))}
+                      onClick={() => uploadActions.start(latestDateForMonth(phase.readMonth))}
                       className="flex-1 py-3 rounded-xl bg-[#3182F6] text-white text-sm font-semibold"
                     >
                       {format(latestDateForMonth(phase.readMonth), 'yyyy년 M월', { locale: ko })}로 저장
                     </button>
                     <button
-                      onClick={() => setPhase({ kind: 'idle' })}
+                      onClick={uploadActions.backToIdle}
                       className="flex-1 py-3 rounded-xl bg-white border border-gray-200 text-gray-700 text-sm font-semibold"
                     >
                       다시 고르기
@@ -507,10 +298,9 @@ export default function UploadPage() {
                 </div>
               )}
 
-              {/* 에러 메시지 */}
-              {error && (
+              {phase.kind === 'error' && (
                 <div className="bg-red-50 border border-red-200 rounded-xl p-4">
-                  <p className="text-sm text-red-600 font-medium">{error}</p>
+                  <p className="text-sm text-red-600 font-medium">{phase.message}</p>
                 </div>
               )}
 
