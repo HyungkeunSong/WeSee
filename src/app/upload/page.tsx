@@ -7,6 +7,7 @@ import { X, ChevronDown, Check, Loader2, ImagePlus } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import RecognitionReview from '@/components/recognition-review';
 import { ExampleScreen } from '@/components/examples/toss-screen-examples';
+import { CaptureGuideVideoCard } from '@/components/capture-guide-video';
 import { MAX_IMAGES, uploadActions, useUploadStore, type PickedImage } from '@/lib/upload/upload-store';
 import { IS_TOSS, hardNavigate, platformHooks } from '@/lib/platform';
 import { CoupleConnectCard } from '@/components/couple-connect-card';
@@ -160,7 +161,8 @@ function CaptureGuide({ defaultOpen }: { defaultOpen: boolean }) {
       </button>
       {open && (
         <div className="px-4 pb-4">
-          <div className="grid grid-cols-2 gap-3">
+          <CaptureGuideVideoCard />
+          <div className="mt-4 grid grid-cols-2 gap-3">
             <ExampleScreen shot="tossCalendar" label="① 소비 캘린더" />
             <ExampleScreen shot="tossCategory" label="② 카테고리별 소비" />
           </div>

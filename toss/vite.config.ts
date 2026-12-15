@@ -11,7 +11,11 @@ const API_BASE = 'https://wesee-nu.vercel.app';
  * 토스 빌드 화면이 쓰는 웹 public/ 이미지만 toss/public에 복사한다 (번들 크기 최소화).
  * 웹 public/에 새 이미지를 쓰는 화면이 토스 빌드에 들어오면 여기에 추가.
  */
-const SHARED_PUBLIC_ASSETS = ['examples/toss-calendar.webp', 'examples/toss-category.webp'];
+const SHARED_PUBLIC_ASSETS = [
+  'examples/toss-calendar.webp',
+  'examples/toss-category.webp',
+  'guide/capture-guide-poster.webp', // 영상(mp4)은 번들에 넣지 않고 Vercel에서 받음
+];
 
 function copySharedPublicAssets() {
   for (const rel of SHARED_PUBLIC_ASSETS) {
