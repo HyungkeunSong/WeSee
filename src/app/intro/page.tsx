@@ -4,6 +4,7 @@ import { Heart, Upload, CalendarHeart, ShieldCheck, Hand, Link2Off } from 'lucid
 import { ShareButton } from '@/components/share-button';
 import { ExampleScreen } from '@/components/examples/toss-screen-examples';
 import { AppDemo } from '@/components/intro/app-demo';
+import { StickyStartButton } from '@/components/intro/sticky-start-button';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://wesee-nu.vercel.app'),
@@ -130,18 +131,8 @@ export default function IntroPage() {
         </section>
       </div>
 
-      {/* 하단 고정 시작 버튼 */}
-      <div
-        className="fixed inset-x-0 bottom-0 z-40 bg-gradient-to-t from-white via-white/95 to-white/0 px-5 pt-6"
-        style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}
-      >
-        <Link
-          href="/signup"
-          className="mx-auto block w-full max-w-lg rounded-2xl bg-[#3182F6] py-4 text-center text-lg font-semibold text-white shadow-[0_8px_20px_rgba(49,130,246,0.3)] active:bg-[#1C6DD0]"
-        >
-          같이봄 시작하기
-        </Link>
-      </div>
+      {/* 하단 고정 시작 버튼 (시연 폰이 보이는 동안 숨김) */}
+      <StickyStartButton />
     </div>
   );
 }

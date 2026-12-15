@@ -62,6 +62,9 @@ export function AppDemo() {
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
   const [viewMode, setViewMode] = useState<'month' | 'week'>('month');
   const [nudge, setNudge] = useState(0); // 넘길 달이 없을 때 살짝 흔들기
+  const [finger, setFinger] = useState<{ x: number; y: number; down: boolean } | null>(null); // 자동 시연의 손가락
+  const [autoScrollAnalysis, setAutoScrollAnalysis] = useState(false);
+  const screenRef = useRef<HTMLDivElement>(null);
 
   const timers = useRef<number[]>([]);
   const started = useRef(false);
@@ -83,8 +86,24 @@ export function AppDemo() {
     return () => ro.disconnect();
   }, []);
 
+  /** 화면 안의 요소 위치(393×852 기준 좌표)로 손가락 이동 */
+  const pointTo = (selector: string, text?: string) => {
+    const root = screenRef.current;
+    if (!root) return;
+    const els = [...root.querySelectorAll<HTMLElement>(selector)];
+    const el = text ? els.find((e) => e.firstElementChild?.textContent === text) : els[0];
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const base = root.getBoundingClientRect();
+    const k = base.width / SCREEN_W;
+    setFinger({ x: (r.left + r.width / 2 - base.left) / k, y: (r.top + r.height / 2 - base.top) / k, down: false });
+  };
+  const tap = () => setFinger((f) => (f ? { ...f, down: true } : f));
+
   const finishNow = useCallback(() => {
     clearTimers();
+    setFinger(null);
+    setToast(null);
     setThumbs(2);
     setPressing(false);
     setStep(3);
@@ -104,6 +123,8 @@ export function AppDemo() {
     setToast(null);
     setSelectedDay(null);
     setViewMode('month');
+    setFinger(null);
+    setAutoScrollAnalysis(false);
 
     at(700, () => setThumbs(1));
     at(1300, () => setThumbs(2));
@@ -122,11 +143,37 @@ export function AppDemo() {
       for (let d = 1; d <= DAYS_IN_MONTH; d++) at(250 + d * 45, () => setFilled(d));
     });
     at(6800, () => setToast('토스 합계와 일치 ✓  둘이 쓴 돈이 합쳐졌어요'));
-    at(7300, () => {
-      setStage('done');
-      setSelectedDay(14);
+
+    // 장면 1: 캘린더를 접고, 둘 다 쓴 날(5일)을 눌러 두 사람 내역 보기
+    at(8000, () => {
+      setToast(null);
+      pointTo('[data-demo="chevron"]');
     });
-    at(10500, () => setToast(null));
+    at(8500, tap);
+    at(8650, () => {
+      setViewMode('week');
+      setFinger(null);
+    });
+    at(9500, () => pointTo('[data-demo="calendar"] button', '5'));
+    at(10000, tap);
+    at(10150, () => {
+      setSelectedDay(5);
+      setFinger((f) => (f ? { ...f, down: false } : f));
+    });
+
+    // 장면 2: 소비분석 탭 → 부부 합산 카테고리
+    at(12600, () => pointTo('[data-demo="nav-analysis"]'));
+    at(13100, tap);
+    at(13250, () => {
+      setAutoScrollAnalysis(true);
+      setTab('analysis');
+      setFinger(null);
+      setToast('민준 + 서연, 카테고리별로 합쳐서 봐요');
+    });
+    at(17000, () => {
+      setToast(null);
+      setStage('done');
+    });
   }, []);
 
   // 화면에 절반 이상 보이면 1회 자동 재생
@@ -201,7 +248,7 @@ export function AppDemo() {
   return (
     <div className="flex flex-col items-center">
       {/* 폰 프레임 */}
-      <div className="w-full max-w-[320px] rounded-[15%/7%] bg-gradient-to-b from-[#e3e4e8] to-[#b9bcc3] p-[0.9%] shadow-[0_16px_40px_rgba(40,40,90,0.16)]">
+      <div id="app-demo" className="w-full max-w-[300px] rounded-[15%/7%] bg-gradient-to-b from-[#e3e4e8] to-[#b9bcc3] p-[0.9%] shadow-[0_16px_40px_rgba(40,40,90,0.16)]">
         <div className="rounded-[14.2%/6.6%] bg-[#111] p-[1.6%]">
           <div
             ref={frameRef}
@@ -210,6 +257,7 @@ export function AppDemo() {
           >
             <div
               className="absolute left-0 top-0 flex flex-col bg-white"
+              ref={screenRef}
               style={{ width: SCREEN_W, height: SCREEN_H, transform: `scale(${scale})`, transformOrigin: 'top left' }}
             >
               <StatusBar />
@@ -230,13 +278,13 @@ export function AppDemo() {
                     calendarSwipe={calendarSwipe}
                     detailSwipe={detailSwipe}
                     nudge={nudge}
-                    ready={stage === 'done'}
+                    ready={filled === DAYS_IN_MONTH}
                   />
                 )}
                 {tab === 'upload' && (
                   <UploadScreen stage={stage} thumbs={thumbs} pressing={pressing} step={step} onStart={finishNow} />
                 )}
-                {tab === 'analysis' && <AnalysisScreen />}
+                {tab === 'analysis' && <AnalysisScreen autoScroll={autoScrollAnalysis} />}
 
                 {toast && (
                   <div className="pointer-events-none absolute bottom-4 left-1/2 z-50 -translate-x-1/2 animate-[demoToast_.3s_ease-out] whitespace-nowrap rounded-full bg-gray-900/90 px-4 py-2.5 text-[13px] font-medium text-white shadow-lg">
@@ -245,6 +293,12 @@ export function AppDemo() {
                 )}
               </div>
               <BottomNav tab={tab} onTab={goTab} />
+              {finger && (
+                <div
+                  className="pointer-events-none absolute z-[60] h-12 w-12 rounded-full border-[3px] border-white/90 bg-gray-900/30 shadow-[0_4px_14px_rgba(0,0,0,0.25)] transition-[left,top,transform] duration-500 ease-out"
+                  style={{ left: finger.x - 24, top: finger.y - 24, transform: finger.down ? 'scale(0.72)' : 'scale(1)' }}
+                />
+              )}
             </div>
             {/* 다이내믹 아일랜드 */}
             <div className="pointer-events-none absolute left-1/2 top-[1.3%] h-[4.35%] w-[32%] -translate-x-1/2 rounded-full bg-black" />
@@ -255,7 +309,7 @@ export function AppDemo() {
       <div className="mt-4 flex min-h-6 items-center gap-3 text-xs text-gray-500">
         {stage === 'done' ? (
           <>
-            <span>날짜를 누르고, 내역을 위로 밀어보세요</span>
+            <span>날짜를 누르고, 내역을 위로 밀거나 탭을 눌러보세요</span>
             <button type="button" onClick={play} className="inline-flex items-center gap-1 font-semibold text-gray-700">
               <RotateCcw size={12} /> 다시 보기
             </button>
@@ -311,6 +365,7 @@ function BottomNav({ tab, onTab }: { tab: Tab; onTab: (t: Tab) => void }) {
           <button
             key={key}
             type="button"
+            data-demo={`nav-${key}`}
             onClick={() => onTab(key)}
             className={`flex h-full flex-1 flex-col items-center justify-center ${tab === key ? 'text-[#3182F6]' : 'text-gray-400'}`}
           >
@@ -378,6 +433,7 @@ function HomeScreen({
         </div>
         <div
           {...calendarSwipe}
+          data-demo="calendar"
           className="border-t border-gray-100 transition-transform duration-200"
           style={{ transform: `translateX(${nudge * -14}px)` }}
         >
@@ -391,6 +447,7 @@ function HomeScreen({
         </div>
         <button
           type="button"
+          data-demo="chevron"
           onClick={onToggleView}
           className="flex w-full items-center justify-center border-b border-gray-100 py-2 text-gray-400 active:bg-gray-50"
         >
@@ -535,12 +592,24 @@ function UploadScreen({
 
 /* ---------------- 소비분석 ---------------- */
 
-function AnalysisScreen() {
+function AnalysisScreen({ autoScroll }: { autoScroll: boolean }) {
   const [grown, setGrown] = useState(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const categoryRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const t = window.setTimeout(() => setGrown(true), 60);
-    return () => window.clearTimeout(t);
-  }, []);
+    if (!autoScroll) return () => window.clearTimeout(t);
+    // 자동 시연: 요약 카드를 잠깐 보여준 뒤 카테고리 목록까지 내려감
+    const s = window.setTimeout(() => {
+      const box = scrollRef.current;
+      const target = categoryRef.current;
+      if (box && target) box.scrollTo({ top: target.offsetTop - 12, behavior: 'smooth' });
+    }, 1300);
+    return () => {
+      window.clearTimeout(t);
+      window.clearTimeout(s);
+    };
+  }, [autoScroll]);
   const net = DEMO_TOTAL_INCOME - DEMO_TOTAL_EXPENSE;
 
   return (
@@ -550,7 +619,7 @@ function AnalysisScreen() {
           <h3 className="text-3xl font-bold text-gray-900">소비 분석</h3>
         </div>
       </div>
-      <div className="flex-1 overflow-y-auto overscroll-contain bg-gray-50 [scrollbar-width:none]">
+      <div ref={scrollRef} className="relative flex-1 overflow-y-auto overscroll-contain bg-gray-50 [scrollbar-width:none]">
         <div className="p-4">
           <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
             <div className="flex items-center justify-between rounded-xl border-2 border-gray-200 px-4 py-3">
@@ -562,6 +631,10 @@ function AnalysisScreen() {
           </div>
         </div>
         <div className="space-y-3 p-4 pt-0">
+          <div className="flex items-center justify-between rounded-2xl bg-white px-4 py-3 shadow-sm ring-1 ring-gray-100">
+            <span className="text-sm font-medium text-gray-700">우리 둘의 이번 달</span>
+            <CoupleBadge compact />
+          </div>
           <SummaryCard label="이번 달 총 지출" value={DEMO_TOTAL_EXPENSE} icon={<TrendingDown className="text-red-500" size={24} />} iconBg="bg-red-50" />
           <SummaryCard label="이번 달 총 수입" value={DEMO_TOTAL_INCOME} icon={<TrendingUp className="text-blue-500" size={24} />} iconBg="bg-blue-50" />
           <div className="rounded-2xl border border-blue-100 bg-white p-5 shadow-sm">
@@ -569,11 +642,14 @@ function AnalysisScreen() {
             <p className="text-3xl font-bold text-[#3182F6]">{won(net)}원</p>
           </div>
         </div>
-        <div className="p-4 pt-0">
+        <div ref={categoryRef} className="p-4 pt-0">
           <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
-            <div className="flex items-baseline justify-between border-b border-gray-100 px-5 py-4">
-              <h4 className="text-lg font-bold text-gray-900">카테고리별 소비</h4>
-              <span className="text-sm font-semibold text-gray-500">{won(DEMO_TOTAL_EXPENSE)}원</span>
+            <div className="border-b border-gray-100 px-5 py-4">
+              <div className="flex items-baseline justify-between">
+                <h4 className="text-lg font-bold text-gray-900">카테고리별 소비</h4>
+                <span className="text-sm font-semibold text-gray-500">{won(DEMO_TOTAL_EXPENSE)}원</span>
+              </div>
+              <CoupleBadge />
             </div>
             <div className="divide-y divide-gray-100">
               {DEMO_CATEGORIES.map((c, i) => (
@@ -597,6 +673,23 @@ function AnalysisScreen() {
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+/** 민준·서연 두 사람 합산임을 보여주는 표시 */
+function CoupleBadge({ compact = false }: { compact?: boolean }) {
+  return (
+    <div className={`flex items-center gap-2 ${compact ? '' : 'mt-2'}`}>
+      <div className="flex -space-x-2">
+        {(['minjun', 'seoyeon'] as PersonKey[]).map((k) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img key={k} src={DEMO_PEOPLE[k].avatar} alt="" className="h-6 w-6 rounded-full object-cover ring-2 ring-white" />
+        ))}
+      </div>
+      <span className="text-xs text-gray-500">
+        {DEMO_PEOPLE.minjun.name} + {DEMO_PEOPLE.seoyeon.name} 합산
+      </span>
     </div>
   );
 }
