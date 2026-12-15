@@ -10,6 +10,7 @@ import { useProfile } from '@/hooks/useProfile';
 import { platformHooks } from '@/lib/platform';
 import HomePage from '@/app/page';
 import AnalysisPage from '@/app/analysis/page';
+import MonthlyTrendPage from '@/app/analysis/trend/page';
 import UploadPage from '@/app/upload/page';
 import ProfilePage from '@/app/profile/page';
 import AppInfoPage from '@/app/app-info/page';
@@ -115,6 +116,7 @@ function App() {
                   <Routes>
                     <Route path="/" element={<HomePage />} />
                     <Route path="/analysis" element={<AnalysisPage />} />
+                    <Route path="/analysis/trend" element={<MonthlyTrendPage />} />
                     <Route path="/upload" element={<UploadPage />} />
                     <Route path="/profile" element={<ProfilePage />} />
                     <Route path="/app-info" element={<AppInfoPage />} />

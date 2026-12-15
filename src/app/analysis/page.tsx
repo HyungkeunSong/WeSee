@@ -5,26 +5,67 @@ import { goToLogin } from '@/lib/platform';
 import { useState, useEffect, useRef } from 'react';
 import { format, subMonths } from 'date-fns';
 import { ko } from 'date-fns/locale';
-import { TrendingUp, TrendingDown, ChevronDown, Loader2, X, Upload } from 'lucide-react';
+import { TrendingUp, TrendingDown, ChevronDown, ChevronRight, Loader2, X, Upload } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { isTransferCategory } from '@/lib/financial/categories';
+import { ProfileFilter, type FilterPerson } from '@/components/analysis/profile-filter';
+import { useCoupleStatus } from '@/hooks/useCoupleStatus';
+import { useProfile } from '@/hooks/useProfile';
+import { useCountUp } from '@/hooks/useCountUp';
+import { useRecentTrend } from '@/hooks/useTrend';
+import { monthKey, monthTotals, parseMonthKey } from '@/lib/financial/trend';
 
 interface CategoryData {
   amount: number;
   percentage: number;
 }
 
-interface FinancialRecordsResponse {
-  combinedData: {
-    summary: {
-      totalIncome: number;
-      totalExpense: number;
-      netIncome: number;
-    };
-    categoryAnalysis: Record<string, CategoryData>;
+interface MonthView {
+  summary: {
+    totalIncome: number;
+    totalExpense: number;
+    netIncome: number;
   };
+  categoryAnalysis: Record<string, CategoryData>;
+}
+
+interface FinancialRecordsResponse {
+  combinedData: MonthView;
+  /** 그 달에 캡처를 올린 사람만 들어 있다 */
+  individuals?: Record<string, { userName?: string; avatarUrl?: string; data: MonthView }>;
   year: number;
   month: number;
+}
+
+/** 금액 + 바뀔 때 굴러가는 숫자 */
+function CountUpWon({ value }: { value: number }) {
+  const v = useCountUp(value);
+  return <>{new Intl.NumberFormat('ko-KR').format(v)}원</>;
+}
+
+/** '월별로 보기' 카드 왼쪽의 장식용 작은 막대 (최근 6개월 지출) */
+function MiniBars({ values, color }: { values: number[]; color: string }) {
+  const max = Math.max(...values, 1);
+  const six = [...Array(Math.max(0, 6 - values.length)).fill(null), ...values].slice(-6);
+  return (
+    <span className="flex items-end gap-[3px] h-5" aria-hidden="true">
+      {six.map((v, i) => (
+        <span
+          key={i}
+          className="w-[5px] rounded-sm"
+          style={{ height: v === null ? 3 : Math.max(3, (v / max) * 20), background: i === 5 ? color : v === null ? '#F3F4F6' : '#D1D5DB' }}
+        />
+      ))}
+    </span>
+  );
+}
+
+/** 주소의 ?month=2026-11&who=… (월별로 보기 '자세히 보기'에서 넘어올 때) */
+function readAnalysisParams(): { month: Date | null; who: string | null } {
+  if (typeof window === 'undefined') return { month: null, who: null };
+  const q = new URLSearchParams(window.location.search);
+  const p = parseMonthKey(q.get('month') ?? '');
+  return { month: p ? new Date(p.year, p.month - 1, 1) : null, who: q.get('who') };
 }
 
 // 개별 값 로딩을 위한 작은 스피너 컴포넌트
@@ -43,6 +84,32 @@ export default function AnalysisPage() {
   const [availableMonths, setAvailableMonths] = useState<Set<string>>(new Set());
   const [showBanner, setShowBanner] = useState(true);
   const monthPickerRef = useRef<HTMLDivElement>(null);
+  const [who, setWho] = useState<string>('both');
+
+  const { data: couple } = useCoupleStatus();
+  const { data: profile } = useProfile();
+  // 사진 줄: 커플이 연결돼 있을 때만. 나 → 배우자 순서
+  const people: FilterPerson[] =
+    couple?.connected && couple.partner && profile
+      ? [
+          { id: profile.id, name: profile.name || '나', avatarUrl: profile.avatar_url },
+          { id: couple.partner.id, name: couple.partner.name || '배우자', avatarUrl: couple.partner.avatarUrl },
+        ].map((p) => ({ ...p, missing: !!financialData && !isLoading && !financialData.individuals?.[p.id] }))
+      : [];
+  // 주소로 넘어온 사람이 이 커플이 아니면 둘이서로
+  const effectiveWho = who === 'both' || people.some((p) => p.id === who) ? who : 'both';
+  const selectedPerson = people.find((p) => p.id === effectiveWho) ?? null;
+  // 고른 사람 기준 데이터. 그 사람이 이 달을 안 올렸으면 null
+  const view: MonthView | null = !financialData
+    ? null
+    : effectiveWho === 'both'
+      ? financialData.combinedData
+      : financialData.individuals?.[effectiveWho]?.data ?? null;
+  const personMissing = !!selectedPerson && !!financialData && !isLoading && !view;
+  const namePrefix = selectedPerson ? `${selectedPerson.name}님 ` : '';
+  const barColor = selectedPerson ? '#A855F7' : '#3182F6';
+
+  const { data: recent } = useRecentTrend(availableMonths.size >= 2 && people.length === 2);
   
   // 데이터 없는 상태 확인
   const hasNoData = !financialData && !isLoading;
@@ -98,6 +165,17 @@ export default function AnalysisPage() {
   useEffect(() => {
     loadAvailableMonths();
     
+    const fromUrl = readAnalysisParams();
+    // 한 번 읽고 주소에서 지운다 (새로고침 때 다른 달로 바꾼 뒤에도 이 달로 돌아가지 않게)
+    if (fromUrl.month || fromUrl.who) window.history.replaceState(window.history.state, '', window.location.pathname);
+    if (fromUrl.who) setWho(fromUrl.who);
+    if (fromUrl.month) {
+      setCurrentDate(fromUrl.month);
+      localStorage.setItem('currentMonth', `${fromUrl.month.getFullYear()}-${fromUrl.month.getMonth() + 1}`);
+      loadFinancialData(fromUrl.month);
+      return;
+    }
+
     const savedMonth = localStorage.getItem('currentMonth');
     if (savedMonth) {
       const [year, month] = savedMonth.split('-').map(Number);
@@ -148,8 +226,8 @@ export default function AnalysisPage() {
 
   // 소비와 금융 이동(이체·카드대금 등)을 나누고, 비율은 각 묶음 안에서 다시 계산
   const getCategoryGroups = () => {
-    if (!financialData) return { spending: [], transfers: [], spendingTotal: 0, transferTotal: 0 };
-    const all = Object.entries(financialData.combinedData.categoryAnalysis)
+    if (!view) return { spending: [], transfers: [], spendingTotal: 0, transferTotal: 0 };
+    const all = Object.entries(view.categoryAnalysis)
       .filter(([, data]) => data.amount > 0)
       .sort(([, a], [, b]) => b.amount - a.amount);
     const withShare = (rows: [string, CategoryData][]) => {
@@ -166,7 +244,7 @@ export default function AnalysisPage() {
 
   const { spending: categoryList, transfers: transferList, spendingTotal, transferTotal } = getCategoryGroups();
   const [showTransfers, setShowTransfers] = useState(false);
-  const summary = financialData?.combinedData.summary;
+  const summary = view?.summary;
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('ko-KR').format(amount) + '원';
@@ -178,6 +256,26 @@ export default function AnalysisPage() {
       <div className="h-[90px] max-w-[490px] mx-auto px-4 flex flex-col justify-end pb-4">
         <h1 className="text-3xl font-bold text-gray-900">소비 분석</h1>
       </div>
+    </div>
+  );
+
+  // 월별로 보기 진입 카드 (캡처를 올린 달이 2개 이상일 때). 고른 사람이 이 달을 안 올렸어도 보여 준다
+  const monthlyEntry = recent && recent.months.length > 0 && availableMonths.size >= 2 && people.length === 2 && (
+    <div className="p-4 pt-0">
+      <button
+        type="button"
+        onClick={() =>
+          router.push(`/analysis/trend?who=${encodeURIComponent(effectiveWho)}&month=${monthKey(currentDate.getFullYear(), currentDate.getMonth() + 1)}`)
+        }
+        className="w-full bg-white rounded-2xl px-5 py-4 shadow-sm border border-gray-100 flex items-center gap-4 active:bg-gray-50 [-webkit-tap-highlight-color:transparent]"
+      >
+        <MiniBars
+          values={recent.months.map((m) => monthTotals(m, effectiveWho, people.map((p) => p.id)).expense)}
+          color={barColor}
+        />
+        <span className="flex-1 text-left font-semibold text-gray-900">월별로 보기</span>
+        <ChevronRight size={20} className="text-gray-400" />
+      </button>
     </div>
   );
 
@@ -233,6 +331,13 @@ export default function AnalysisPage() {
             </div>
           </div>
 
+          {/* 누구 기준으로 볼지 (커플 연결 후) */}
+          {people.length === 2 && (
+            <div className="px-4 pb-4 -mt-1">
+              <ProfileFilter people={people} value={effectiveWho} onChange={setWho} />
+            </div>
+          )}
+
           {/* 데이터 없을 때 안내 배너 */}
           {hasNoData && showBanner && (
             <div className="px-4 pb-4">
@@ -259,19 +364,32 @@ export default function AnalysisPage() {
             </div>
           )}
 
+          {personMissing && selectedPerson && (
+            <div className="px-4 pb-4">
+              <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 text-center">
+                <p className="text-base font-semibold text-gray-900">
+                  {selectedPerson.name}님은 {format(currentDate, 'M월', { locale: ko })} 캡처를 아직 안 올렸어요
+                </p>
+                <p className="text-sm text-gray-500 mt-1">올리면 여기에 {selectedPerson.name}님 소비만 따로 보여요</p>
+              </div>
+            </div>
+          )}
+          {personMissing && monthlyEntry}
+
           {/* 요약 카드 */}
+          {!personMissing && (<>
           <div className="p-4 pt-0 space-y-3">
             {/* 총 지출 */}
             <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-gray-500 mb-1">이번 달 총 지출</p>
+                  <p className="text-sm text-gray-500 mb-1">{namePrefix}이번 달 총 지출</p>
                   <div className="h-9 flex items-center">
                     {isLoading ? (
                       <InlineLoader />
                     ) : (
                       <p className={`text-3xl font-bold ${hasNoData ? 'text-gray-300' : 'text-gray-900'}`}>
-                        {formatCurrency(summary?.totalExpense || 0)}
+                        <CountUpWon value={summary?.totalExpense || 0} />
                       </p>
                     )}
                   </div>
@@ -291,13 +409,13 @@ export default function AnalysisPage() {
             <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-gray-500 mb-1">이번 달 총 수입</p>
+                  <p className="text-sm text-gray-500 mb-1">{namePrefix}이번 달 총 수입</p>
                   <div className="h-9 flex items-center">
                     {isLoading ? (
                       <InlineLoader />
                     ) : (
                       <p className={`text-3xl font-bold ${hasNoData ? 'text-gray-300' : 'text-gray-900'}`}>
-                        {formatCurrency(summary?.totalIncome || 0)}
+                        <CountUpWon value={summary?.totalIncome || 0} />
                       </p>
                     )}
                   </div>
@@ -330,7 +448,7 @@ export default function AnalysisPage() {
                             ? 'text-blue-600' 
                             : 'text-red-600'
                       }`}>
-                        {formatCurrency(summary?.netIncome || 0)}
+                        <CountUpWon value={summary?.netIncome || 0} />
                       </p>
                     )}
                   </div>
@@ -339,6 +457,8 @@ export default function AnalysisPage() {
             </div>
           </div>
 
+          {monthlyEntry}
+
           {/* 카테고리별 소비 */}
           <div className="p-4 pt-0">
             <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
@@ -346,7 +466,7 @@ export default function AnalysisPage() {
                 <div className="flex items-baseline justify-between">
                   <h2 className="text-lg font-bold text-gray-900">카테고리별 소비</h2>
                   {!isLoading && spendingTotal > 0 && (
-                    <span className="text-sm font-semibold text-gray-500">{formatCurrency(spendingTotal)}</span>
+                    <span className="text-sm font-semibold text-gray-500"><CountUpWon value={spendingTotal} /></span>
                   )}
                 </div>
                 {!isLoading && transferTotal > 0 && (
@@ -390,8 +510,8 @@ export default function AnalysisPage() {
                       <div className="flex items-center gap-2">
                         <div className="flex-1 h-2 bg-gray-100 rounded-full overflow-hidden">
                           <div 
-                            className="h-full bg-[#3182F6] rounded-full transition-all duration-500"
-                            style={{ width: `${data.percentage}%` }}
+                            className="h-full rounded-full transition-all duration-500"
+                            style={{ width: `${data.percentage}%`, background: barColor }}
                           />
                         </div>
                         <span className="text-sm font-medium text-gray-500 w-12 text-right">
@@ -430,6 +550,7 @@ export default function AnalysisPage() {
               )}
             </div>
           </div>
+          </>)}
         </div>
       </div>
     </div>

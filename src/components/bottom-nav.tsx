@@ -36,7 +36,8 @@ export default function BottomNav() {
     >
       <div className="flex items-center max-w-lg mx-auto px-2 h-[56px]">
         {navItems.map((item) => {
-          const isActive = pathname === item.href;
+          // 하위 화면(/analysis/trend 등)에서도 부모 탭을 켠다
+          const isActive = pathname === item.href || (item.href !== '/' && pathname.startsWith(`${item.href}/`));
           const Icon = item.icon;
 
           return (
