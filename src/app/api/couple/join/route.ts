@@ -6,6 +6,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { createClientFromRequest, createServiceRoleClient } from '@/lib/supabase/server';
+import { findMyCouple } from '@/lib/couple/find';
 
 export async function POST(request: NextRequest) {
   try {
@@ -76,6 +77,15 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // 입력한 사람이 이미 다른 사람과 연결돼 있으면 막는다 (한 사람은 한 커플만)
+    const mine = await findMyCouple(admin, user.id);
+    if (mine?.status === 'connected') {
+      return NextResponse.json(
+        { error: '이미 배우자와 연결돼 있어요.' },
+        { status: 400 }
+      );
+    }
+
     // 이미 연결된 경우
     if (couple.status === 'connected') {
       console.log('[JOIN] 이미 연결된 코드');
@@ -120,6 +130,15 @@ export async function POST(request: NextRequest) {
     }
 
     console.log('[JOIN] 커플 연결 완료');
+
+    // 두 사람이 각자 만들어 둔 대기 중 초대 코드는 이제 쓸 일이 없다. 남겨 두면 그 코드로
+    // 제3자가 연결되거나 상태 조회가 헷갈리므로 정리한다. 실패해도 연결 자체는 성공이다.
+    const { error: cleanupError } = await admin
+      .from('couples')
+      .delete()
+      .eq('status', 'pending')
+      .in('user1_id', [couple.user1_id, user.id]);
+    if (cleanupError) console.error('[JOIN] 대기 초대 정리 실패:', cleanupError);
 
     return NextResponse.json({
       success: true,

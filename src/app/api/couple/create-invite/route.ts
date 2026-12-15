@@ -6,6 +6,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { createClientFromRequest } from '@/lib/supabase/server';
+import { findMyCouple } from '@/lib/couple/find';
 
 export async function POST(request: NextRequest) {
   try {
@@ -26,15 +27,9 @@ export async function POST(request: NextRequest) {
 
     // 이미 커플이 있는지 확인
     console.log('[3/5] 기존 커플 존재 여부 확인 중...');
-    const { data: existingCouple, error: checkError } = await supabase
-      .from('couples')
-      .select('*')
-      .or(`user1_id.eq.${user.id},user2_id.eq.${user.id}`)
-      .single();
-
-    if (checkError && checkError.code !== 'PGRST116') {
-      console.error('[3/5] 커플 조회 오류:', checkError);
-    }
+    // 기존 행이 여러 개여도(예전 중복 생성분) 연결된 행 → 최근 대기 행 순으로 하나를 돌려준다.
+    // 예전엔 .single()이 여러 행에서 실패해 누를 때마다 새 코드가 생겼다.
+    const existingCouple = await findMyCouple(supabase, user.id);
 
     if (existingCouple) {
       console.log('[3/5] 기존 커플 발견, 초대 코드 반환:', existingCouple.invite_code);

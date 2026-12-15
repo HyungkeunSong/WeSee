@@ -6,6 +6,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { createClientFromRequest, createServiceRoleClient } from '@/lib/supabase/server';
+import { findMyCouple } from '@/lib/couple/find';
 
 export async function GET(request: NextRequest) {
   try {
@@ -21,13 +22,9 @@ export async function GET(request: NextRequest) {
     }
 
     // 커플 정보 조회
-    const { data: couple, error: coupleError } = await supabase
-      .from('couples')
-      .select('*')
-      .or(`user1_id.eq.${user.id},user2_id.eq.${user.id}`)
-      .single();
+    const couple = await findMyCouple(supabase, user.id);
 
-    if (coupleError || !couple) {
+    if (!couple) {
       return NextResponse.json({
         connected: false,
         inviteCode: null,
