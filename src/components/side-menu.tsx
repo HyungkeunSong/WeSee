@@ -4,6 +4,7 @@ import { X, User, Info, LogOut } from 'lucide-react';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 import { useRouter } from 'next/navigation';
+import { clearOfflineCache } from '@/lib/offline-cache';
 import { useProfile } from '@/hooks/useProfile';
 import { useQueryClient } from '@tanstack/react-query';
 import { IS_TOSS } from '@/lib/platform';
@@ -25,6 +26,7 @@ export function SideMenu({ isOpen, onClose }: SideMenuProps) {
     try {
       // 모든 React Query 캐시 클리어
       queryClient.clear();
+      clearOfflineCache(); // 기기에 남긴 금융 데이터도 지움
       await supabase.auth.signOut();
       router.push('/login');
       router.refresh();

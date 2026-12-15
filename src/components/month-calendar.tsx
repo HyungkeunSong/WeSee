@@ -15,6 +15,8 @@ interface MonthCalendarProps {
   onDateClick: (date: Date) => void;
   viewMode?: 'month' | 'week';
   isTransitioning?: boolean;
+  /** 데이터를 처음 받는 중: 오늘까지의 날짜 칸에 금액 자리표시를 깜빡이며 보여 준다 */
+  loading?: boolean;
 }
 
 export function MonthCalendar({
@@ -24,6 +26,7 @@ export function MonthCalendar({
   onDateClick,
   viewMode = 'month',
   isTransitioning = false,
+  loading = false,
 }: MonthCalendarProps) {
   const monthStart = startOfMonth(currentDate);
   const monthEnd = endOfMonth(currentDate);
@@ -161,6 +164,14 @@ export function MonthCalendar({
                     >
                       {format(day, "d")}
                     </span>
+
+                    {/* 금액 자리표시 (처음 불러오는 중, 오늘까지) */}
+                    {loading && !hasData && day <= today && (
+                      <div className="flex flex-col items-center gap-1 pt-0.5 min-h-[32px]" aria-hidden>
+                        <span className="h-2 w-8 rounded-full bg-gray-100 animate-pulse" />
+                        <span className="h-2 w-6 rounded-full bg-gray-100 animate-pulse" />
+                      </div>
+                    )}
 
                     {/* 수입/지출 표시 */}
                     {hasData && (

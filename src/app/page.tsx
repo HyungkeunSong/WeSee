@@ -505,6 +505,7 @@ export default function Home() {
             onDateClick={handleDateClick}
             viewMode={calendarViewMode}
             isTransitioning={isTransitioning}
+            loading={isLoading && !financialData}
           />
         </div>
         
@@ -601,6 +602,23 @@ export default function Home() {
                   </div>
                 );
               })}
+            </div>
+          </div>
+        ) : isLoading && !financialData ? (
+          // 처음 불러오는 중: '내역이 없어요' 대신 카드 자리표시
+          <div className="px-4 pt-4 pb-4" aria-busy="true" aria-label="불러오는 중">
+            <div className="h-6 w-36 rounded-md bg-gray-100 animate-pulse mb-4" />
+            <div className="space-y-3">
+              {[0, 1].map((i) => (
+                <div key={i} className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-gray-100 animate-pulse flex-shrink-0" />
+                  <div className="flex-1 space-y-2">
+                    <div className="h-3.5 w-16 rounded bg-gray-100 animate-pulse" />
+                    <div className="h-3 w-10 rounded bg-gray-100 animate-pulse" />
+                  </div>
+                  <div className="h-5 w-24 rounded bg-gray-100 animate-pulse" />
+                </div>
+              ))}
             </div>
           </div>
         ) : (

@@ -1,5 +1,9 @@
 import { apiFetch } from '@/lib/api';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useEffect } from 'react';
+import { readOfflineCache, writeOfflineCache } from '@/lib/offline-cache';
+
+const PROFILE_CACHE_KEY = 'profile';
 
 export interface Profile {
   id: string;
@@ -21,6 +25,7 @@ async function fetchProfile(): Promise<Profile | null> {
   }
   
   const data = await response.json();
+  if (data.profile) writeOfflineCache(PROFILE_CACHE_KEY, data.profile);
   return data.profile;
 }
 
@@ -42,6 +47,14 @@ async function updateProfile(updates: { name?: string; avatarUrl?: string }): Pr
 }
 
 export function useProfile() {
+  const queryClient = useQueryClient();
+  // 다시 열 때 기기에 남겨 둔 프로필을 먼저 쓴다 (토스 빌드의 닉네임 확인 스피너를 건너뜀). 뒤에서 새로 받아 교체
+  useEffect(() => {
+    if (queryClient.getQueryData(['profile']) !== undefined) return;
+    const cached = readOfflineCache<Profile>(PROFILE_CACHE_KEY);
+    if (cached) queryClient.setQueryData(['profile'], cached.data, { updatedAt: 0 });
+  }, [queryClient]);
+
   return useQuery({
     queryKey: ['profile'],
     queryFn: fetchProfile,
@@ -59,6 +72,7 @@ export function useUpdateProfile() {
     onSuccess: (data) => {
       // 프로필 데이터 캐시 업데이트
       queryClient.setQueryData(['profile'], data);
+      writeOfflineCache(PROFILE_CACHE_KEY, data);
     },
   });
 }

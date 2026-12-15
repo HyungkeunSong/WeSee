@@ -1,5 +1,6 @@
 import { apiFetch } from '@/lib/api';
 import { goToLogin } from '@/lib/platform';
+import { clearOfflineCache, readOfflineCache, writeOfflineCache } from '@/lib/offline-cache';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { addMonths, subMonths } from 'date-fns';
 import { useEffect } from 'react';
@@ -42,6 +43,7 @@ async function fetchFinancialData(year: number, month: number): Promise<Financia
   });
   
   if (response.status === 401) {
+    clearOfflineCache();
     goToLogin();
     throw new Error('Unauthorized');
   }
@@ -49,14 +51,27 @@ async function fetchFinancialData(year: number, month: number): Promise<Financia
   if (!response.ok) {
     return null;
   }
-  
-  return response.json();
+
+  const data: FinancialRecordsResponse = await response.json();
+  writeOfflineCache(cacheKey(year, month), data);
+  return data;
 }
+
+const cacheKey = (year: number, month: number) => `financial-records:${year}-${month}`;
 
 export function useFinancialData(date: Date) {
   const year = date.getFullYear();
   const month = date.getMonth() + 1;
   const queryClient = useQueryClient();
+
+  // 앱을 다시 열었을 때 기기에 남겨 둔 지난 응답을 먼저 보여 준다 (서버 응답이 오면 교체).
+  // 서버 렌더와 첫 화면을 맞추려고 마운트 뒤 effect에서 채운다. updatedAt을 0으로 줘서 늘 오래된 값으로 보고 다시 받게 한다.
+  useEffect(() => {
+    const key = ['financial-records', year, month];
+    if (queryClient.getQueryData(key) !== undefined) return;
+    const cached = readOfflineCache<FinancialRecordsResponse>(cacheKey(year, month));
+    if (cached) queryClient.setQueryData(key, cached.data, { updatedAt: 0 });
+  }, [queryClient, year, month]);
 
   const query = useQuery({
     queryKey: ['financial-records', year, month],
