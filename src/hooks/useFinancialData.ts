@@ -1,4 +1,5 @@
 import { apiFetch } from '@/lib/api';
+import { goToLogin } from '@/lib/platform';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { addMonths, subMonths } from 'date-fns';
 import { useEffect } from 'react';
@@ -41,7 +42,7 @@ async function fetchFinancialData(year: number, month: number): Promise<Financia
   });
   
   if (response.status === 401) {
-    window.location.href = '/login';
+    goToLogin();
     throw new Error('Unauthorized');
   }
   

@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/client';
 import { useRouter } from 'next/navigation';
 import { useProfile } from '@/hooks/useProfile';
 import { useQueryClient } from '@tanstack/react-query';
+import { IS_TOSS } from '@/lib/platform';
 
 interface SideMenuProps {
   isOpen: boolean;
@@ -80,7 +81,7 @@ export function SideMenu({ isOpen, onClose }: SideMenuProps) {
                 <p className="font-semibold text-gray-900 truncate">
                   {profile?.name || '사용자'}
                 </p>
-                <p className="text-sm text-gray-500 truncate">{profile?.email}</p>
+                {!IS_TOSS && <p className="text-sm text-gray-500 truncate">{profile?.email}</p>}
               </div>
             </div>
           </div>
@@ -105,13 +106,14 @@ export function SideMenu({ isOpen, onClose }: SideMenuProps) {
             </div>
           </Link>
 
-          <button
+          {/* 앱인토스는 토스 계정으로 자동 로그인 → 로그아웃 없음 */}
+          {!IS_TOSS && <button
             onClick={handleLogout}
             className="flex items-center gap-2 px-5 py-3 w-full hover:bg-gray-50 transition-colors group"
           >
             <LogOut size={18} className="text-gray-500 group-hover:text-red-600" />
             <span className="text-sm font-medium text-gray-700 group-hover:text-red-600">로그아웃</span>
-          </button>
+          </button>}
         </div>
       </div>
     </>

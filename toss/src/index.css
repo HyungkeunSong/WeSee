@@ -1,0 +1,3 @@
+@import "../../src/app/globals.css";
+/* 공유 화면 코드(../src)의 Tailwind 클래스도 스캔 */
+@source "../../src";

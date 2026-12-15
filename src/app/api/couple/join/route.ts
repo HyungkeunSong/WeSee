@@ -63,6 +63,19 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // 커플은 같은 플랫폼끼리만 맺는다 (웹 이메일 계정 ↔ 앱인토스 계정은 연결 불가)
+    const { data: providers } = await admin
+      .from('profiles')
+      .select('id, auth_provider')
+      .in('id', [couple.user1_id, user.id]);
+    const providerOf = (id: string) => providers?.find((p) => p.id === id)?.auth_provider ?? 'email';
+    if (providerOf(couple.user1_id) !== providerOf(user.id)) {
+      return NextResponse.json(
+        { error: '토스 앱과 웹 계정은 서로 연결할 수 없어요. 같은 곳에서 가입한 배우자의 코드를 입력해주세요.' },
+        { status: 400 }
+      );
+    }
+
     // 이미 연결된 경우
     if (couple.status === 'connected') {
       console.log('[JOIN] 이미 연결된 코드');

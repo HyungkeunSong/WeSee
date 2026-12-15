@@ -1,6 +1,7 @@
 'use client';
 
 import { apiFetch } from '@/lib/api';
+import { IS_TOSS, platformHooks } from '@/lib/platform';
 import { useState, useEffect, useRef } from 'react';
 import { ChevronLeft, Copy, Check, UserPlus, Camera, Share2, Send, Clock } from 'lucide-react';
 import Link from 'next/link';
@@ -54,6 +55,10 @@ export default function ProfilePage() {
   const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    await uploadAvatarFile(file);
+  };
+
+  const uploadAvatarFile = async (file: File) => {
     if (file.size > 5 * 1024 * 1024) {
       setError('파일 크기는 5MB 이하여야 합니다.');
       return;
@@ -141,6 +146,13 @@ export default function ProfilePage() {
   };
 
   const handleShareInviteCode = async () => {
+    if (IS_TOSS) {
+      // 앱인토스: 토스 공유 링크(intoss://)로 공유. 실패하면 코드만 복사
+      try {
+        if (platformHooks.shareInvite) return await platformHooks.shareInvite(inviteCode);
+      } catch {}
+      return handleCopyInviteCode();
+    }
     const inviteUrl = `${window.location.origin}/invite/${inviteCode}`;
     const shareText = `같이봄에서 함께 재무 관리를 시작해요!\n초대 코드: ${inviteCode}\n\n또는 아래 링크를 클릭하세요:\n${inviteUrl}`;
     if (navigator.share) {
@@ -157,7 +169,9 @@ export default function ProfilePage() {
   const handleCopyInviteCode = async () => {
     try {
       const inviteUrl = `${window.location.origin}/invite/${inviteCode}`;
-      const shareText = `같이봄에서 함께 재무 관리를 시작해요!\n초대 코드: ${inviteCode}\n링크: ${inviteUrl}`;
+      const shareText = IS_TOSS
+        ? `토스에서 같이봄을 열고 초대 코드를 입력해 주세요.\n초대 코드: ${inviteCode}`
+        : `같이봄에서 함께 재무 관리를 시작해요!\n초대 코드: ${inviteCode}\n링크: ${inviteUrl}`;
       await navigator.clipboard.writeText(shareText);
       setCopySuccess(true);
       setTimeout(() => setCopySuccess(false), 2000);
@@ -243,7 +257,14 @@ export default function ProfilePage() {
                     )}
                   </div>
                   <button
-                    onClick={() => fileInputRef.current?.click()}
+                    onClick={async () => {
+                      if (IS_TOSS && platformHooks.pickImages) {
+                        const [file] = await platformHooks.pickImages(1).catch(() => []);
+                        if (file) await uploadAvatarFile(file);
+                        return;
+                      }
+                      fileInputRef.current?.click();
+                    }}
                     disabled={isUploadingAvatar}
                     className="absolute bottom-0 right-0 w-7 h-7 bg-gray-800 hover:bg-gray-900 rounded-full flex items-center justify-center shadow-md transition-all"
                   >
@@ -265,10 +286,13 @@ export default function ProfilePage() {
                 />
               </div>
 
+              {/* 앱인토스 계정은 내부용 이메일이라 표시하지 않음 */}
+              {IS_TOSS ? <div className="mb-5" /> : (
               <div className="mb-5">
                 <label className="block text-sm font-medium text-gray-600 mb-1.5">이메일</label>
                 <input type="email" value={profile?.email || ''} disabled className="w-full px-4 py-3 bg-gray-100 border border-gray-200 rounded-xl text-gray-400" />
               </div>
+              )}
 
               <button
                 onClick={handleSave}
@@ -296,7 +320,7 @@ export default function ProfilePage() {
                         <p className="font-semibold text-gray-900 truncate">{coupleStatus.partner?.name || '배우자'}</p>
                         <div className="px-2 py-0.5 bg-green-50 rounded-full flex items-center gap-1"><div className="w-1.5 h-1.5 bg-green-500 rounded-full"></div><span className="text-xs font-medium text-green-700">연결됨</span></div>
                       </div>
-                      <p className="text-sm text-gray-500 truncate">{coupleStatus.partner?.email}</p>
+                      {!IS_TOSS && <p className="text-sm text-gray-500 truncate">{coupleStatus.partner?.email}</p>}
                     </div>
                   </div>
                   <button className="w-full py-2 text-sm text-gray-400 hover:text-red-600 transition-colors" onClick={() => alert('연결 해제 기능은 준비 중입니다.')}>연결 해제</button>

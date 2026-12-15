@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { X } from 'lucide-react';
+import { IS_TOSS } from '@/lib/platform';
 
 export function CoupleConnectionGuide() {
   const [show, setShow] = useState(false);
@@ -19,7 +20,8 @@ export function CoupleConnectionGuide() {
     setShow(false);
   };
 
-  if (!show) return null;
+  // 앱인토스는 진입 즉시 뜨는 팝업 금지 → 홈의 인라인 카드와 프로필 화면 안내로 대신함
+  if (!show || IS_TOSS) return null;
 
   return (
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 animate-in fade-in">

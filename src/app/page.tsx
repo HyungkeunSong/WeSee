@@ -1,5 +1,6 @@
 "use client";
 import { apiFetch } from "@/lib/api";
+import { IS_TOSS, reloadPage } from "@/lib/platform";
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import { format, addMonths, subMonths, addWeeks, subWeeks, isSameMonth, endOfMonth, isAfter, isBefore, subYears } from "date-fns";
@@ -108,7 +109,8 @@ export default function Home() {
           setIsCoupleConnected(data.connected);
           
           // 커플 미연결 + 처음 방문(또는 회원가입 직후)인 경우 바텀 시트 표시
-          if (!data.connected) {
+          // 앱인토스는 진입 즉시 바텀시트 금지 → 상세 영역의 인라인 카드로 안내
+          if (!data.connected && !IS_TOSS) {
             const hasSeenInviteSheet = localStorage.getItem('hasSeenInviteSheet');
             if (!hasSeenInviteSheet) {
               // 약간의 딜레이 후 표시 (페이지 로드 후 자연스럽게)
@@ -523,6 +525,18 @@ export default function Home() {
         className="flex-1 bg-white overflow-y-auto overscroll-contain transition-transform duration-200"
         style={{ transform: `translateY(${pullDistance}px)` }}
       >
+        {IS_TOSS && isCoupleConnected === false && (
+          <div className="mx-4 mt-4 rounded-2xl bg-blue-50 p-4">
+            <p className="text-sm font-semibold text-gray-900">배우자와 연결해 보세요</p>
+            <p className="mt-1 text-xs text-gray-600 leading-relaxed">연결하면 두 사람의 소비가 한 캘린더에 합쳐져요.</p>
+            <button
+              onClick={() => setIsInviteSheetOpen(true)}
+              className="mt-3 w-full rounded-xl bg-[#3182F6] py-2.5 text-sm font-medium text-white active:bg-[#1C6DD0]"
+            >
+              연결하기
+            </button>
+          </div>
+        )}
         {selectedDayData && selectedDayData.breakdown.length > 0 ? (
           <div className="px-4 pt-4 pb-4">
             {/* 날짜 헤더 */}
@@ -605,7 +619,7 @@ export default function Home() {
         onSuccess={() => {
           setIsCoupleConnected(true);
           // 성공 시 재무 데이터 새로고침
-          window.location.reload();
+          reloadPage();
         }}
       />
     </div>

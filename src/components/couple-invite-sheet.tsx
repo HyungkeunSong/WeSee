@@ -1,8 +1,9 @@
 'use client'
 
 import { apiFetch } from '@/lib/api';
+import { IS_TOSS, platformHooks } from '@/lib/platform';
 import { useState, useEffect } from 'react'
-import { X, UserPlus, Key, Copy, Check, Loader2 } from 'lucide-react'
+import { X, UserPlus, Key, Copy, Check, Loader2, Share2 } from 'lucide-react'
 
 interface CoupleInviteSheetProps {
   isOpen: boolean
@@ -222,6 +223,16 @@ export function CoupleInviteSheet({ isOpen, onClose, onSuccess }: CoupleInviteSh
                   </>
                 )}
               </button>
+
+              {IS_TOSS && platformHooks.shareInvite && (
+                <button
+                  onClick={() => platformHooks.shareInvite!(inviteCode).catch(() => copyInviteCode())}
+                  className="w-full py-3 rounded-xl font-semibold bg-gray-100 text-gray-800 flex items-center justify-center gap-2"
+                >
+                  <Share2 size={18} />
+                  토스로 초대 링크 보내기
+                </button>
+              )}
 
               <p className="text-xs text-gray-400 text-center">
                 프로필 페이지에서 다시 확인할 수 있어요

@@ -1,6 +1,7 @@
 'use client';
 
 import { apiFetch } from '@/lib/api';
+import { IS_TOSS } from '@/lib/platform';
 /**
  * 업로드 후 인식 결과 확인·수정
  *
@@ -111,6 +112,9 @@ export default function RecognitionReview({ year, month, data, onDone }: Props) 
 
   return (
     <div className="space-y-4">
+      {IS_TOSS && (
+        <p className="text-xs text-gray-500 px-1">AI가 캡처를 읽은 결과예요. 틀린 값은 고쳐서 저장해 주세요.</p>
+      )}
       {/* 합계 대조 */}
       <div className={`rounded-2xl p-4 border ${matched ? 'bg-green-50 border-green-100' : 'bg-amber-50 border-amber-100'}`}>
         <div className="flex items-start gap-3">

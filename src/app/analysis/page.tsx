@@ -1,6 +1,7 @@
 'use client';
 
 import { apiFetch } from '@/lib/api';
+import { goToLogin } from '@/lib/platform';
 import { useState, useEffect, useRef } from 'react';
 import { format, subMonths } from 'date-fns';
 import { ko } from 'date-fns/locale';
@@ -56,7 +57,7 @@ export default function AnalysisPage() {
       const response = await apiFetch(`/api/financial-records?year=${year}&month=${month}`);
       
       if (response.status === 401) {
-        window.location.href = '/login';
+        goToLogin();
         return;
       }
       
@@ -80,7 +81,7 @@ export default function AnalysisPage() {
       const response = await apiFetch('/api/financial-records/available-months');
       
       if (response.status === 401) {
-        window.location.href = '/login';
+        goToLogin();
         return;
       }
       

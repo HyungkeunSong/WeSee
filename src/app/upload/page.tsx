@@ -8,6 +8,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import RecognitionReview from '@/components/recognition-review';
 import { ExampleScreen } from '@/components/examples/toss-screen-examples';
 import { MAX_IMAGES, uploadActions, useUploadStore, type PickedImage } from '@/lib/upload/upload-store';
+import { IS_TOSS, hardNavigate, platformHooks } from '@/lib/platform';
 
 
 /** 토스 캡처 여러 장 선택 (종류·순서는 서버에서 자동 판별) */
@@ -30,6 +31,11 @@ function ImagePicker({
         <br />
         카테고리가 길면 여러 장 나눠 찍어도 돼요. 순서는 상관없어요.
       </p>
+      {IS_TOSS && (
+        <p className="text-xs text-gray-500 mt-2 rounded-lg bg-gray-50 px-3 py-2 leading-relaxed">
+          올린 캡처는 AI(OpenAI)가 읽어 금액을 정리해요. 캡처 원본은 분석에만 쓰고 보관하지 않아요.
+        </p>
+      )}
       <div className="grid grid-cols-3 gap-2 mt-3">
         {images.map((img) => (
           <div key={img.id} className="relative aspect-[9/16] rounded-xl overflow-hidden bg-gray-100">
@@ -51,7 +57,21 @@ function ImagePicker({
             )}
           </div>
         ))}
-        {images.length < MAX_IMAGES && !disabled && (
+        {images.length < MAX_IMAGES && !disabled && IS_TOSS && platformHooks.pickImages && (
+          // 앱인토스: 앨범 API로 사진 선택
+          <button
+            type="button"
+            onClick={async () => {
+              const files = await platformHooks.pickImages!(MAX_IMAGES - images.length).catch(() => []);
+              if (files.length) onAdd(files);
+            }}
+            className="aspect-[9/16] rounded-xl border-2 border-dashed border-gray-200 flex flex-col items-center justify-center active:bg-gray-50"
+          >
+            <ImagePlus className="w-7 h-7 text-gray-400" />
+            <span className="text-xs text-gray-500 mt-1">캡처 추가</span>
+          </button>
+        )}
+        {images.length < MAX_IMAGES && !disabled && !(IS_TOSS && platformHooks.pickImages) && (
           <label className="aspect-[9/16] rounded-xl border-2 border-dashed border-gray-200 flex flex-col items-center justify-center cursor-pointer active:bg-gray-50">
             <input
               type="file"
@@ -187,7 +207,7 @@ export default function UploadPage() {
   const goHome = async () => {
     uploadActions.finish();
     await queryClient.invalidateQueries({ queryKey: ['financial-records'] });
-    window.location.href = '/?refresh=' + Date.now();
+    hardNavigate('/?refresh=' + Date.now());
   };
 
   // 이 화면에서 완료되면 잠깐 결과를 보여주고 홈으로

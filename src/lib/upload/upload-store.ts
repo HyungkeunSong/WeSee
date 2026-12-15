@@ -1,6 +1,7 @@
 'use client';
 
 import { apiFetch } from '@/lib/api';
+import { goToLogin } from '@/lib/platform';
 /**
  * 업로드 진행 상태 전역 저장소
  *
@@ -161,7 +162,7 @@ export const uploadActions = {
       const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) {
-        window.location.href = '/login';
+        goToLogin();
         return;
       }
 
