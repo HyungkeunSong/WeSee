@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Heart, Upload, CalendarHeart, ShieldCheck, Hand, Link2Off } from 'lucide-react';
 import { ShareButton } from '@/components/share-button';
 import { ExampleScreen } from '@/components/examples/toss-screen-examples';
+import { AppDemo } from '@/components/intro/app-demo';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://wesee-nu.vercel.app'),
@@ -65,22 +66,14 @@ export default function IntroPage() {
             커플 연결하고 토스 소비 캘린더·카테고리별 소비 화면을 올리면
             <br className="hidden sm:block" /> 부부 가계부를 한눈에 볼 수 있어요.
           </p>
-          <div className="mt-6 flex flex-col gap-2">
-            <Link href="/signup" className="w-full rounded-xl bg-[#3182F6] py-4 text-lg font-semibold text-white active:bg-[#1C6DD0]">
-              같이봄 시작하기
-            </Link>
-            <Link href="/login" className="py-2 text-sm text-gray-500">
-              이미 계정이 있어요
-            </Link>
-          </div>
+          <Link href="/login" className="mt-3 inline-block py-1 text-sm text-gray-500 underline-offset-2 active:underline">
+            이미 계정이 있어요
+          </Link>
         </section>
 
-        {/* 결과 미리보기 */}
-        <section className="mt-8 rounded-3xl bg-gradient-to-b from-[#FFF0F5] to-[#EBF4FF] px-5 pt-8 pb-6">
-          <div className="grid grid-cols-2 gap-3">
-            <ExampleScreen shot="home" label="둘의 소비를 한 캘린더에" />
-            <ExampleScreen shot="analysis" label="카테고리별로 한눈에" className="mt-8" />
-          </div>
+        {/* 앱 시연: 캡처 올리기 → AI 분석 → 둘의 캘린더 합치기 → 직접 눌러보기 */}
+        <section className="mt-8 rounded-3xl bg-gradient-to-b from-[#FFF0F5] to-[#EBF4FF] px-6 pb-5 pt-8">
+          <AppDemo />
         </section>
 
         {/* 사용 방법 */}
@@ -125,22 +118,29 @@ export default function IntroPage() {
           ))}
         </section>
 
-        {/* 하단 CTA */}
-        <section className="mt-12 text-center" style={{ paddingBottom: 'max(2.5rem, env(safe-area-inset-bottom))' }}>
+        {/* 마무리: 공유 + 안내 (시작 버튼은 하단 고정 바) */}
+        <section className="mt-12 text-center" style={{ paddingBottom: 'calc(7rem + env(safe-area-inset-bottom))' }}>
           <p className="text-lg font-bold text-gray-900">이번 달부터 같이 봐요</p>
-          <Link
-            href="/signup"
-            className="mt-4 block w-full rounded-xl bg-[#3182F6] py-4 text-lg font-semibold text-white active:bg-[#1C6DD0]"
-          >
-            같이봄 시작하기
-          </Link>
-          <ShareButton className="mt-3 w-full" />
+          <ShareButton className="mt-4 w-full" />
           <p className="mt-6 text-[11px] leading-relaxed text-gray-400">
             같이봄은 개인이 만든 서비스로 토스(비바리퍼블리카)와 관련이 없어요.
             <br />
             캡처 속 숫자는 AI(OpenAI)가 읽고, 이미지는 분석 후 바로 삭제돼요.
           </p>
         </section>
+      </div>
+
+      {/* 하단 고정 시작 버튼 */}
+      <div
+        className="fixed inset-x-0 bottom-0 z-40 bg-gradient-to-t from-white via-white/95 to-white/0 px-5 pt-6"
+        style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}
+      >
+        <Link
+          href="/signup"
+          className="mx-auto block w-full max-w-lg rounded-2xl bg-[#3182F6] py-4 text-center text-lg font-semibold text-white shadow-[0_8px_20px_rgba(49,130,246,0.3)] active:bg-[#1C6DD0]"
+        >
+          같이봄 시작하기
+        </Link>
       </div>
     </div>
   );
