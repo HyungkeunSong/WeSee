@@ -1,5 +1,6 @@
 'use client'
 
+import { apiFetch } from '@/lib/api';
 import { useState, useEffect } from 'react'
 import { X, UserPlus, Key, Copy, Check, Loader2 } from 'lucide-react'
 
@@ -37,7 +38,7 @@ export function CoupleInviteSheet({ isOpen, onClose, onSuccess }: CoupleInviteSh
     setError('')
     
     try {
-      const response = await fetch('/api/couple/create-invite', {
+      const response = await apiFetch('/api/couple/create-invite', {
         method: 'POST',
       })
 
@@ -63,7 +64,7 @@ export function CoupleInviteSheet({ isOpen, onClose, onSuccess }: CoupleInviteSh
     setError('')
 
     try {
-      const response = await fetch('/api/couple/join', {
+      const response = await apiFetch('/api/couple/join', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ inviteCode: joinCode.toUpperCase() }),

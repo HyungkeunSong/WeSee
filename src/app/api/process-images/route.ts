@@ -9,7 +9,7 @@
  */
 
 import { NextRequest, NextResponse, after } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
+import { createClientFromRequest } from '@/lib/supabase/server';
 import { analyzeTossScreen } from '@/lib/openai/vision';
 import { mergeCalendarScreens, mergeCategoryScreens } from '@/lib/openai/normalize';
 import type { FinancialData } from '@/types/financial';
@@ -25,7 +25,7 @@ function fail(status: number, error: string, extra?: Record<string, unknown>) {
 
 export async function POST(request: NextRequest) {
   try {
-    const supabase = await createClient();
+    const supabase = await createClientFromRequest(request);
 
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) return fail(401, '인증이 필요합니다.');

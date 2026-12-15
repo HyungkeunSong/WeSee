@@ -1,5 +1,6 @@
 'use client';
 
+import { apiFetch } from '@/lib/api';
 import { useEffect, useState, Suspense } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { Loader2, Check, X, AlertCircle, Lock } from 'lucide-react';
@@ -36,7 +37,7 @@ function InviteContent() {
         return;
       }
 
-      const statusResponse = await fetch('/api/couple/status');
+      const statusResponse = await apiFetch('/api/couple/status');
       if (statusResponse.ok) {
         const statusData = await statusResponse.json();
         if (statusData.connected) {
@@ -47,7 +48,7 @@ function InviteContent() {
       }
 
       setStatus('joining');
-      const response = await fetch('/api/couple/join', {
+      const response = await apiFetch('/api/couple/join', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

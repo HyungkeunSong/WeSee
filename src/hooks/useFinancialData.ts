@@ -1,3 +1,4 @@
+import { apiFetch } from '@/lib/api';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { addMonths, subMonths } from 'date-fns';
 import { useEffect } from 'react';
@@ -31,7 +32,7 @@ export interface FinancialRecordsResponse {
 async function fetchFinancialData(year: number, month: number): Promise<FinancialRecordsResponse | null> {
   // 캐시 방지를 위해 timestamp 추가
   const timestamp = Date.now();
-  const response = await fetch(`/api/financial-records?year=${year}&month=${month}&_t=${timestamp}`, {
+  const response = await apiFetch(`/api/financial-records?year=${year}&month=${month}&_t=${timestamp}`, {
     cache: 'no-store',
     headers: {
       'Cache-Control': 'no-cache, no-store, must-revalidate',

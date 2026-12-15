@@ -5,14 +5,14 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient, createServiceRoleClient } from '@/lib/supabase/server';
+import { createClientFromRequest, createServiceRoleClient } from '@/lib/supabase/server';
 import { mergeCoupleData } from '@/lib/financial/merge';
 import { buildCategoryAnalysis } from '@/lib/openai/normalize';
 import type { FinancialRecordsResponse, IndividualDataMap, FinancialData, DailyTransactionsMap } from '@/types/financial';
 
 export async function GET(request: NextRequest) {
   try {
-    const supabase = await createClient();
+    const supabase = await createClientFromRequest(request);
 
     // 인증 확인
     const { data: { user }, error: authError } = await supabase.auth.getUser();
@@ -153,7 +153,7 @@ export async function GET(request: NextRequest) {
  */
 export async function PUT(request: NextRequest) {
   try {
-    const supabase = await createClient();
+    const supabase = await createClientFromRequest(request);
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) {
       return NextResponse.json({ error: '인증이 필요합니다.' }, { status: 401 });

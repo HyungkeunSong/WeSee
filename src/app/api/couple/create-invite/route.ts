@@ -5,12 +5,12 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
+import { createClientFromRequest } from '@/lib/supabase/server';
 
 export async function POST(request: NextRequest) {
   try {
     console.log('[1/5] 초대 코드 생성 시작');
-    const supabase = await createClient();
+    const supabase = await createClientFromRequest(request);
 
     // 인증 확인
     console.log('[2/5] 사용자 인증 확인 중...');

@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch } from "@/lib/api";
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import { format, addMonths, subMonths, addWeeks, subWeeks, isSameMonth, endOfMonth, isAfter, isBefore, subYears } from "date-fns";
@@ -101,7 +102,7 @@ export default function Home() {
   useEffect(() => {
     const checkCoupleStatus = async () => {
       try {
-        const response = await fetch('/api/couple/status');
+        const response = await apiFetch('/api/couple/status');
         if (response.ok) {
           const data = await response.json();
           setIsCoupleConnected(data.connected);

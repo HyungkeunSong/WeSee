@@ -1,5 +1,6 @@
 'use client';
 
+import { apiFetch } from '@/lib/api';
 import { useState, useEffect, useRef } from 'react';
 import { ChevronLeft, Copy, Check, UserPlus, Camera, Share2, Send, Clock } from 'lucide-react';
 import Link from 'next/link';
@@ -66,7 +67,7 @@ export default function ProfilePage() {
     try {
       const formData = new FormData();
       formData.append('file', file);
-      const response = await fetch('/api/profile/upload-avatar', {
+      const response = await apiFetch('/api/profile/upload-avatar', {
         method: 'POST',
         body: formData,
       });
@@ -88,7 +89,7 @@ export default function ProfilePage() {
   const loadCoupleStatus = async () => {
     setIsLoadingCoupleStatus(true);
     try {
-      const response = await fetch('/api/couple/status');
+      const response = await apiFetch('/api/couple/status');
       if (response.ok) {
         const data = await response.json();
         setCoupleStatus(data);
@@ -121,7 +122,7 @@ export default function ProfilePage() {
     setIsGenerating(true);
     setError('');
     try {
-      const response = await fetch('/api/couple/create-invite', {
+      const response = await apiFetch('/api/couple/create-invite', {
         method: 'POST',
       });
       if (response.ok) {
@@ -173,7 +174,7 @@ export default function ProfilePage() {
     setError('');
     setIsJoining(true);
     try {
-      const response = await fetch('/api/couple/join', {
+      const response = await apiFetch('/api/couple/join', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ inviteCode: inputInviteCode.trim() }),

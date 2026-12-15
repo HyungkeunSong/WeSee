@@ -1,5 +1,6 @@
 'use client';
 
+import { apiFetch } from '@/lib/api';
 import { useState, useEffect, useRef } from 'react';
 import { format, subMonths } from 'date-fns';
 import { ko } from 'date-fns/locale';
@@ -52,7 +53,7 @@ export default function AnalysisPage() {
       const year = date.getFullYear();
       const month = date.getMonth() + 1;
 
-      const response = await fetch(`/api/financial-records?year=${year}&month=${month}`);
+      const response = await apiFetch(`/api/financial-records?year=${year}&month=${month}`);
       
       if (response.status === 401) {
         window.location.href = '/login';
@@ -76,7 +77,7 @@ export default function AnalysisPage() {
   // 데이터가 있는 월 목록 로드
   const loadAvailableMonths = async () => {
     try {
-      const response = await fetch('/api/financial-records/available-months');
+      const response = await apiFetch('/api/financial-records/available-months');
       
       if (response.status === 401) {
         window.location.href = '/login';

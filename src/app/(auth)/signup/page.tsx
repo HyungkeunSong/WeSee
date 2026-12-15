@@ -1,5 +1,6 @@
 'use client'
 
+import { apiFetch } from '@/lib/api';
 import { useState, Suspense } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -76,7 +77,7 @@ function SignupForm() {
     setError('')
     
     try {
-      const response = await fetch('/api/couple/create-invite', {
+      const response = await apiFetch('/api/couple/create-invite', {
         method: 'POST',
       })
 
@@ -117,7 +118,7 @@ function SignupForm() {
     setError('')
 
     try {
-      const response = await fetch('/api/couple/join', {
+      const response = await apiFetch('/api/couple/join', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

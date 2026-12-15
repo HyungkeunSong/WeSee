@@ -1,3 +1,4 @@
+import { apiFetch } from '@/lib/api';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
 export interface Profile {
@@ -9,7 +10,7 @@ export interface Profile {
 }
 
 async function fetchProfile(): Promise<Profile | null> {
-  const response = await fetch('/api/profile');
+  const response = await apiFetch('/api/profile');
   
   if (response.status === 401) {
     return null;
@@ -24,7 +25,7 @@ async function fetchProfile(): Promise<Profile | null> {
 }
 
 async function updateProfile(updates: { name?: string; avatarUrl?: string }): Promise<Profile> {
-  const response = await fetch('/api/profile', {
+  const response = await apiFetch('/api/profile', {
     method: 'PUT',
     headers: {
       'Content-Type': 'application/json',

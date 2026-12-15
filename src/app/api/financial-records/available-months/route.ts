@@ -4,12 +4,12 @@
  * 데이터가 있는 월 목록을 반환 (최근 24개월)
  */
 
-import { NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
+import { NextRequest, NextResponse } from 'next/server';
+import { createClientFromRequest } from '@/lib/supabase/server';
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
-    const supabase = await createClient();
+    const supabase = await createClientFromRequest(request);
 
     // 인증 확인
     const { data: { user }, error: authError } = await supabase.auth.getUser();

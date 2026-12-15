@@ -1,5 +1,6 @@
 'use client';
 
+import { apiFetch } from '@/lib/api';
 /**
  * 업로드 진행 상태 전역 저장소
  *
@@ -205,7 +206,7 @@ export const uploadActions = {
       step(2);
       let res: Response | null = null;
       try {
-        res = await fetch('/api/process-images', {
+        res = await apiFetch('/api/process-images', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ paths, year, month }),

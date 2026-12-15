@@ -1,5 +1,6 @@
 'use client';
 
+import { apiFetch } from '@/lib/api';
 /**
  * 업로드 후 인식 결과 확인·수정
  *
@@ -87,7 +88,7 @@ export default function RecognitionReview({ year, month, data, onDone }: Props) 
     setSaving(true);
     setError('');
     try {
-      const res = await fetch('/api/financial-records', {
+      const res = await apiFetch('/api/financial-records', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
