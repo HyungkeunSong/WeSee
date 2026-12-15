@@ -15,6 +15,7 @@ const SHARED_PUBLIC_ASSETS = [
   'examples/toss-calendar.webp',
   'examples/toss-category.webp',
   'guide/capture-guide-poster.webp', // 영상(mp4)은 번들에 넣지 않고 Vercel에서 받음
+  'guide/capture-guide-thumb.webp',
 ];
 
 function copySharedPublicAssets() {
