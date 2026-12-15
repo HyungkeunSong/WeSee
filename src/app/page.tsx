@@ -10,6 +10,7 @@ import { Menu, ChevronDown, ChevronUp, RefreshCw } from "lucide-react";
 import { MonthCalendar } from "@/components/month-calendar";
 import { SideMenu } from "@/components/side-menu";
 import { CoupleInviteSheet } from "@/components/couple-invite-sheet";
+import { CoupleConnectCard } from "@/components/couple-connect-card";
 import { useFinancialData } from "@/hooks/useFinancialData";
 import { useProfile } from "@/hooks/useProfile";
 import { useQueryClient } from "@tanstack/react-query";
@@ -107,6 +108,8 @@ export default function Home() {
         if (response.ok) {
           const data = await response.json();
           setIsCoupleConnected(data.connected);
+          // 연결 전엔 캘린더가 비어 있으니 접어서 연결 카드가 작은 화면에서도 바로 보이게
+          if (!data.connected) setCalendarViewMode('week');
           
           // 커플 미연결 + 처음 방문(또는 회원가입 직후)인 경우 바텀 시트 표시
           // 앱인토스는 진입 즉시 바텀시트 금지 → 상세 영역의 인라인 카드로 안내
@@ -525,17 +528,15 @@ export default function Home() {
         className="flex-1 bg-white overflow-y-auto overscroll-contain transition-transform duration-200"
         style={{ transform: `translateY(${pullDistance}px)` }}
       >
-        {IS_TOSS && isCoupleConnected === false && (
-          <div className="mx-4 mt-4 rounded-2xl bg-blue-50 p-4">
-            <p className="text-sm font-semibold text-gray-900">배우자와 연결해 보세요</p>
-            <p className="mt-1 text-xs text-gray-600 leading-relaxed">연결하면 두 사람의 소비가 한 캘린더에 합쳐져요.</p>
-            <button
-              onClick={() => setIsInviteSheetOpen(true)}
-              className="mt-3 w-full rounded-xl bg-[#3182F6] py-2.5 text-sm font-medium text-white active:bg-[#1C6DD0]"
-            >
-              연결하기
-            </button>
-          </div>
+        {/* 연결 전에는 웹·토스 모두 늘 보이는 연결 카드 (자동 시트를 닫아도 다시 찾을 수 있게) */}
+        {isCoupleConnected === false && (
+          <CoupleConnectCard
+            className="mx-4 mt-4"
+            onConnected={() => {
+              setIsCoupleConnected(true);
+              reloadPage();
+            }}
+          />
         )}
         {selectedDayData && selectedDayData.breakdown.length > 0 ? (
           <div className="px-4 pt-4 pb-4">

@@ -4,12 +4,14 @@
  * 모든 숫자는 가짜. import.meta.env.DEV 분기라 운영 번들에는 들어가지 않는다.
  *   ?mock            : 닉네임 없음 + 커플 미연결 (첫 진입)
  *   ?mock=connected  : 닉네임 있음 + 커플 연결 + 이번 달 가짜 기록
+ *   ?mock=invite     : 닉네임 있음 + 미연결. 초대 코드를 만들면 8초 뒤 배우자가 입력한 것처럼 연결
  */
 export function installMock(mode: string) {
   const connected = mode === 'connected';
+  const named = connected || mode === 'invite';
   const now = new Date();
   const state = {
-    profile: { id: 'mock-me', email: 'mock@toss.gachibom.local', name: connected ? '민준' : null, avatar_url: null as string | null, auth_provider: 'toss' },
+    profile: { id: 'mock-me', email: 'mock@toss.gachibom.local', name: named ? '민준' : null, avatar_url: null as string | null, auth_provider: 'toss' },
     connected,
     inviteCode: connected ? 'AB12CD' : null as string | null,
   };
@@ -47,6 +49,7 @@ export function installMock(mode: string) {
         });
       case '/api/couple/create-invite':
         state.inviteCode ??= 'XY34ZW';
+        if (mode === 'invite' && !state.connected) setTimeout(() => (state.connected = true), 8000);
         return json({ success: true, inviteCode: state.inviteCode, status: 'pending' });
       case '/api/couple/join':
         state.connected = true;
@@ -58,7 +61,10 @@ export function installMock(mode: string) {
         const y = Number(url.searchParams.get('year')), m = Number(url.searchParams.get('month'));
         const isThisMonth = y === now.getFullYear() && m === now.getMonth() + 1;
         return json({
-          combinedData: isThisMonth ? data : null,
+          // 실제 API(mergeCoupleData)는 기록 없는 달에 null이 아닌 빈 구조를 준다
+          combinedData: isThisMonth
+            ? data
+            : { summary: { totalIncome: 0, totalExpense: 0, netIncome: 0 }, dailyTransactions: {}, categoryAnalysis: {} },
           individuals: isThisMonth ? { 'mock-me': { userName: '민준', data } } : {},
           year: y,
           month: m,

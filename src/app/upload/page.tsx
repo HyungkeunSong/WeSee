@@ -9,6 +9,8 @@ import RecognitionReview from '@/components/recognition-review';
 import { ExampleScreen } from '@/components/examples/toss-screen-examples';
 import { MAX_IMAGES, uploadActions, useUploadStore, type PickedImage } from '@/lib/upload/upload-store';
 import { IS_TOSS, hardNavigate, platformHooks } from '@/lib/platform';
+import { CoupleConnectCard } from '@/components/couple-connect-card';
+import { useCoupleStatus } from '@/hooks/useCoupleStatus';
 
 
 /** 토스 캡처 여러 장 선택 (종류·순서는 서버에서 자동 판별) */
@@ -221,8 +223,12 @@ export default function UploadPage() {
   // 지난 24개월
   const availableMonths = Array.from({ length: 24 }, (_, i) => subMonths(today, i));
 
+  // 서버는 연결된 커플만 저장한다. 연결 전이면 캡처를 고르기 전에 알려 준다
+  const { data: couple } = useCoupleStatus();
+  const needsCouple = couple?.connected === false;
+
   const busy = phase.kind === 'processing';
-  const canProcess = images.length >= 2 && images.every((img) => img.compressed) && phase.kind === 'idle';
+  const canProcess = !needsCouple && images.length >= 2 && images.every((img) => img.compressed) && phase.kind === 'idle';
   const processStep = phase.kind === 'processing' ? phase.step : 0;
 
   return (
@@ -243,6 +249,9 @@ export default function UploadPage() {
             <RecognitionReview year={phase.year} month={phase.month} data={phase.data} onDone={goHome} />
           ) : (
             <>
+              {/* 연결되면 스스로 숨는다. 조건부로 감싸면 연결 완료 시트가 바로 사라짐 */}
+              <CoupleConnectCard reason="upload" />
+
               {/* 월 선택 */}
               <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
                 <div ref={monthPickerRef} className="relative">
