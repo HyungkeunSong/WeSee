@@ -16,10 +16,10 @@ export const metadata: Metadata = {
     type: 'website',
     url: '/intro',
     siteName: '같이봄',
-    images: [{ url: '/og-intro.jpg', width: 1200, height: 630, alt: '같이봄 — 둘이 쓴 돈, 캡처 두 장으로 같이 봐요' }],
+    images: [{ url: '/og-intro-v2.jpg', width: 1200, height: 630, alt: '같이봄 — 둘이 쓴 돈, 캡처 두 장으로 같이 봐요' }],
     locale: 'ko_KR',
   },
-  twitter: { card: 'summary_large_image', images: ['/og-intro.jpg'] },
+  twitter: { card: 'summary_large_image', images: ['/og-intro-v2.jpg'] },
 };
 
 const STEPS = [
