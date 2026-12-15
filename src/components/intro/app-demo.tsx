@@ -135,42 +135,42 @@ export function AppDemo() {
       setStep(1);
     });
     at(3100, () => setStep(2));
-    at(4300, () => setStep(3));
-    at(5000, () => {
+    at(3500, () => setStep(3));
+    at(4200, () => {
       setTab('home');
       setStage('merging');
       setToast('서연님 캡처와 합쳐지는 중…');
       for (let d = 1; d <= DAYS_IN_MONTH; d++) at(250 + d * 45, () => setFilled(d));
     });
-    at(6800, () => setToast('토스 합계와 일치 ✓  둘이 쓴 돈이 합쳐졌어요'));
+    at(6000, () => setToast('토스 합계와 일치 ✓  둘이 쓴 돈이 합쳐졌어요'));
 
     // 장면 1: 캘린더를 접고, 둘 다 쓴 날(5일)을 눌러 두 사람 내역 보기
-    at(8000, () => {
+    at(7200, () => {
       setToast(null);
       pointTo('[data-demo="chevron"]');
     });
-    at(8500, tap);
-    at(8650, () => {
+    at(7700, tap);
+    at(7850, () => {
       setViewMode('week');
       setFinger(null);
     });
-    at(9500, () => pointTo('[data-demo="calendar"] button', '5'));
-    at(10000, tap);
-    at(10150, () => {
+    at(8700, () => pointTo('[data-demo="calendar"] button', '5'));
+    at(9200, tap);
+    at(9350, () => {
       setSelectedDay(5);
       setFinger((f) => (f ? { ...f, down: false } : f));
     });
 
     // 장면 2: 소비분석 탭 → 부부 합산 카테고리
-    at(12600, () => pointTo('[data-demo="nav-analysis"]'));
-    at(13100, tap);
-    at(13250, () => {
+    at(11800, () => pointTo('[data-demo="nav-analysis"]'));
+    at(12300, tap);
+    at(12450, () => {
       setAutoScrollAnalysis(true);
       setTab('analysis');
       setFinger(null);
       setToast('민준 + 서연, 카테고리별로 합쳐서 봐요');
     });
-    at(17000, () => {
+    at(16200, () => {
       setToast(null);
       setStage('done');
     });
