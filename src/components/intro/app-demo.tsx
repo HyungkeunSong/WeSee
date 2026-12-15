@@ -144,21 +144,21 @@ export function AppDemo() {
     });
     at(6000, () => setToast('토스 합계와 일치 ✓  둘이 쓴 돈이 합쳐졌어요'));
 
-    // 장면 1: 캘린더를 접고, 둘 다 쓴 날(5일)을 눌러 두 사람 내역 보기
+    // 장면 1: 둘 다 쓴 날(5일)을 눌러 두 사람 내역을 보고, 그 주만 남기고 캘린더 접기
     at(7200, () => {
       setToast(null);
-      pointTo('[data-demo="chevron"]');
+      pointTo('[data-demo="calendar"] button', '5');
     });
     at(7700, tap);
     at(7850, () => {
-      setViewMode('week');
+      setSelectedDay(5);
       setFinger(null);
     });
-    at(8700, () => pointTo('[data-demo="calendar"] button', '5'));
-    at(9200, tap);
-    at(9350, () => {
-      setSelectedDay(5);
-      setFinger((f) => (f ? { ...f, down: false } : f));
+    at(9100, () => pointTo('[data-demo="chevron"]'));
+    at(9600, tap);
+    at(9750, () => {
+      setViewMode('week');
+      setFinger(null);
     });
 
     // 장면 2: 소비분석 탭 → 부부 합산 카테고리
