@@ -13,7 +13,7 @@ export function installMock(mode: string) {
   const named = connected || mode === 'invite';
   const now = new Date();
   const state = {
-    profile: { id: 'mock-me', email: 'mock@toss.gachibom.local', name: named ? '민준' : null, avatar_url: null as string | null, auth_provider: 'toss' },
+    profile: { id: 'mock-me', email: 'mock@toss.gachibom.local', name: named ? '민준' : null, avatar_url: (new URLSearchParams(location.search).has('avatars') ? '/guide/capture-guide-poster.webp' : null) as string | null, auth_provider: 'toss' },
     connected,
     inviteCode: connected ? 'AB12CD' : null as string | null,
   };
@@ -102,7 +102,7 @@ export function installMock(mode: string) {
           connected: state.connected,
           inviteCode: state.inviteCode,
           status: state.connected ? 'connected' : state.inviteCode ? 'pending' : null,
-          partner: state.connected ? { id: 'mock-partner', name: '서연', email: null, avatarUrl: null } : null,
+          partner: state.connected ? { id: 'mock-partner', name: '서연', email: null, avatarUrl: state.profile.avatar_url ? '/examples/toss-category.webp' : null } : null,
         });
       case '/api/couple/create-invite':
         state.inviteCode ??= 'XY34ZW';
