@@ -263,7 +263,7 @@ export function CoupleInviteSheet({ isOpen, onClose, onSuccess, initialStep = 's
                 {isLoading ? (
                   <span className="flex items-center justify-center gap-2">
                     <Loader2 size={18} className="animate-spin" />
-                    연결 중...
+                    연결 중…
                   </span>
                 ) : '연결하기'}
               </button>

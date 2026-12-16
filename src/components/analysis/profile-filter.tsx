@@ -84,7 +84,7 @@ export function ProfileFilter({
         type="button"
         onClick={() => pick(key)}
         aria-pressed={on}
-        aria-label={missing ? `${label} (이번 달 미업로드)` : label}
+        aria-label={missing ? `${label} (이번 달 캡처 없음)` : label}
         className="group flex w-16 flex-col items-center gap-1 border-0 bg-transparent p-0 outline-none [-webkit-tap-highlight-color:transparent]"
       >
         {/* p-1: 링(사진 밖 4px)이 크기 애니메이션 중에도 이 층 안에 들어오게 */}

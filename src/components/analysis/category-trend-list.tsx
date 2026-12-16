@@ -86,7 +86,7 @@ export function CategoryTrendList({
       </div>
 
       {empty ? (
-        <p className="px-5 py-8 text-center text-sm text-gray-400">이 달은 데이터가 없어요</p>
+        <p className="px-5 py-8 text-center text-sm text-gray-400">이 달은 올린 캡처가 없어요</p>
       ) : (
         <>
           <div className="divide-y divide-gray-100">{visible.map((r) => row(r))}</div>
@@ -106,7 +106,7 @@ export function CategoryTrendList({
                 onClick={() => setShowTransfers(!showTransfers)}
                 className="flex w-full items-center justify-between border-0 bg-transparent px-5 py-4 outline-none"
               >
-                <span className="text-sm font-medium text-gray-500">금융 이동 (소비에서 제외)</span>
+                <span className="text-sm font-medium text-gray-500">이체·카드대금</span>
                 <span className="flex items-center gap-1 text-sm font-semibold text-gray-500">
                   {new Intl.NumberFormat('ko-KR').format(transferTotal)}원
                   <ChevronDown size={16} className={`transition-transform ${showTransfers ? 'rotate-180' : ''}`} />

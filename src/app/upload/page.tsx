@@ -30,13 +30,13 @@ function ImagePicker({
     <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
       <h3 className="font-medium text-gray-900 text-sm">토스 캡처</h3>
       <p className="text-xs text-gray-500 mt-1 leading-relaxed">
-        소비 캘린더 화면과 카테고리별 소비 화면을 함께 올려주세요.
+        소비 캘린더 화면과 카테고리별 소비 화면을 함께 올려 주세요.
         <br />
         카테고리가 길면 여러 장 나눠 찍어도 돼요. 순서는 상관없어요.
       </p>
       {IS_TOSS && (
         <p className="text-xs text-gray-500 mt-2 rounded-lg bg-gray-50 px-3 py-2 leading-relaxed">
-          올린 캡처는 AI(OpenAI)가 읽어 금액을 정리해요. 캡처 원본은 분석에만 쓰고 보관하지 않아요.
+          올린 캡처는 AI(OpenAI)가 읽어 금액을 정리해요. 캡처는 숫자를 읽는 데만 쓰고 보관하지 않아요.
         </p>
       )}
       <div className="grid grid-cols-3 gap-2 mt-3">
@@ -167,9 +167,9 @@ function CaptureGuide({ defaultOpen }: { defaultOpen: boolean }) {
             <ExampleScreen shot="tossCategory" label="② 카테고리별 소비" />
           </div>
           <ol className="mt-4 space-y-1.5 text-xs text-gray-600 leading-relaxed list-decimal pl-4">
-            <li>토스에서 이번 달 소비 캘린더 화면을 열고, 월 합계와 날짜 칸이 다 보이게 캡처</li>
-            <li>같은 화면의 <b>분석</b>에서 카테고리별 금액 목록을 캡처 (길면 나눠서 여러 장)</li>
-            <li>위의 월 선택이 캡처한 달과 같은지 확인하고 올리기</li>
+            <li>토스에서 이번 달 소비 캘린더를 열고, 월 합계와 날짜 칸이 다 보이게 캡처해요</li>
+            <li>같은 화면의 <b>분석</b>에서 카테고리별 금액 목록을 캡처해요. 길면 여러 장으로 나눠도 돼요</li>
+            <li>위에서 고른 달이 캡처한 달과 같은지 봐 주세요</li>
           </ol>
           <p className="mt-2 text-[11px] text-gray-400">예시 화면의 숫자는 모두 가짜예요.</p>
         </div>
@@ -239,7 +239,7 @@ export default function UploadPage() {
       <div className="flex-none bg-white border-b border-gray-100 z-50" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
         <div className="h-[90px] max-w-[430px] mx-auto px-4 flex flex-col justify-end pb-4">
           <h1 className="text-3xl font-bold text-gray-900">
-            {phase.kind === 'review' ? '인식 결과 확인' : '데이터 업로드'}
+            {phase.kind === 'review' ? '읽은 숫자 확인' : '캡처 올리기'}
           </h1>
         </div>
       </div>
@@ -313,7 +313,7 @@ export default function UploadPage() {
                       : 'bg-gray-200 text-gray-400 cursor-not-allowed'
                   }`}
                 >
-                  {phase.kind === 'error' ? '다시 시도' : '데이터 인식 시작'}
+                  {phase.kind === 'error' ? '다시 시도' : '숫자 읽기'}
                 </button>
               )}
 
@@ -324,12 +324,12 @@ export default function UploadPage() {
               {phase.kind === 'processing' && (
                 <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
                   <div className="space-y-4">
-                    <ProcessStep step={1} currentStep={processStep} label="이미지 업로드" />
-                    <ProcessStep step={2} currentStep={processStep} label="AI 분석·저장" />
-                    <ProcessStep step={3} currentStep={processStep} label="저장 결과 확인" />
+                    <ProcessStep step={1} currentStep={processStep} label="올리는 중" />
+                    <ProcessStep step={2} currentStep={processStep} label="숫자 읽는 중" />
+                    <ProcessStep step={3} currentStep={processStep} label="저장하는 중" />
                   </div>
                   <p className="text-xs text-gray-500 mt-4 text-center">
-                    다른 탭이나 다른 앱을 봐도 분석은 계속돼요.
+                    다른 탭이나 다른 앱을 봐도 계속 읽어요.
                   </p>
                 </div>
               )}
@@ -369,7 +369,7 @@ export default function UploadPage() {
 
               {images.length > 0 && phase.kind === 'idle' && (
                 <div className="text-center text-xs text-gray-500 pb-4">
-                  선택한 월에 이미 데이터가 있다면 새로운 데이터로 업데이트됩니다.
+                  이 달에 올린 캡처가 있으면 새로 올린 걸로 바뀌어요.
                 </div>
               )}
             </>

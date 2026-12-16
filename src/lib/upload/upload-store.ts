@@ -198,7 +198,8 @@ export const uploadActions = {
             })
           );
         } catch (e) {
-          throw new Error(`이미지 업로드 실패: ${e instanceof Error ? e.message : '알 수 없는 오류'}`);
+          console.error('캡처 업로드 실패:', e);
+          throw new Error('캡처를 올리지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.');
         }
         uploadedPaths = paths;
       }
@@ -226,12 +227,12 @@ export const uploadActions = {
           return;
         }
         uploadedPaths = null; // 서버가 캡처를 지웠으므로 다음엔 다시 업로드
-        throw new Error(body.details || body.error || 'AI 분석 실패');
+        throw new Error(body.error || '캡처를 읽지 못했어요. 다시 올려 주세요.');
       } else {
         let message = '분석 결과를 확인하지 못했어요. 다시 시도해 주세요.';
         if (res) {
           const body = await res.json().catch(() => ({}));
-          message = body.details || body.error || message;
+          message = body.error || message;
         }
         step(3);
         const ok = res ? (await getUpdatedAt()) !== prevUpdatedAt : await waitForSave(getUpdatedAt, prevUpdatedAt);
@@ -253,14 +254,14 @@ export const uploadActions = {
             year,
             month,
             message: total != null
-              ? `${month}월 저장 완료 · 토스 합계 ${new Intl.NumberFormat('ko-KR').format(total)}원과 일치`
-              : `${month}월 저장 완료`,
+              ? `${month}월을 저장했어요 · 토스 합계 ${new Intl.NumberFormat('ko-KR').format(total)}원과 같아요`
+              : `${month}월을 저장했어요`,
           },
         });
       }
     } catch (err) {
       console.error('업로드 처리 오류:', err);
-      setState({ phase: { kind: 'error', message: err instanceof Error ? err.message : '알 수 없는 오류가 발생했습니다.' } });
+      setState({ phase: { kind: 'error', message: err instanceof Error ? err.message : '잠시 뒤 다시 시도해 주세요.' } });
     }
   },
 };

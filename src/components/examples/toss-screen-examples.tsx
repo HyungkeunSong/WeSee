@@ -8,7 +8,7 @@
 
 const SHOTS = {
   home: { src: '/examples/home.webp', alt: '같이봄 홈: 둘의 소비가 합쳐진 캘린더와 날짜별 내역' },
-  analysis: { src: '/examples/analysis.webp', alt: '같이봄 소비 분석: 총 지출·수입과 카테고리별 소비' },
+  analysis: { src: '/examples/analysis.webp', alt: '같이봄 소비분석: 총 지출·수입과 카테고리별 소비' },
   tossCalendar: { src: '/examples/toss-calendar.webp', alt: '캡처 예시: 소비 캘린더 화면' },
   tossCategory: { src: '/examples/toss-category.webp', alt: '캡처 예시: 카테고리별 소비 화면' },
 } as const;

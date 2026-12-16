@@ -15,8 +15,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "같이봄 (WeSee) - 부부 자산 공유 앱",
-  description: "개인의 자동화된 자산관리 데이터를 부부 단위로 자연스럽게 공유하고, 대화 가능한 월간 재무 요약으로 바꿔주는 앱",
+  title: "같이봄 — 둘이 쓰고 번 돈, 같이 봐요",
+  description: "토스 캡처 두 장으로 둘의 수입·지출을 한 캘린더에 모아 봐요.",
   icons: {
     icon: '/favicon.svg',
     apple: '/icon-180.png',

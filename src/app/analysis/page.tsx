@@ -245,7 +245,7 @@ export default function AnalysisPage() {
   const Header = () => (
     <div className="flex-none bg-white border-b border-gray-100 z-50" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
       <div className="h-[90px] max-w-[490px] mx-auto px-4 flex flex-col justify-end pb-4">
-        <h1 className="text-3xl font-bold text-gray-900">소비 분석</h1>
+        <h1 className="text-3xl font-bold text-gray-900">소비분석</h1>
       </div>
     </div>
   );
@@ -331,13 +331,13 @@ export default function AnalysisPage() {
                   <Upload size={18} className="text-white" />
                 </div>
                 <p className="text-base text-gray-700 flex-1">
-                  토스 화면을 올려보세요!
+                  토스 캡처를 올려 보세요
                 </p>
                 <button
                   onClick={() => router.push('/upload')}
                   className="text-base font-semibold text-[#3182F6] hover:text-[#1C6DD0] whitespace-nowrap"
                 >
-                  업로드
+                  올리기
                 </button>
                 <button
                   onClick={() => setShowBanner(false)}
@@ -465,7 +465,7 @@ export default function AnalysisPage() {
               {isLoading ? (
                 <div className="p-12 flex flex-col items-center justify-center gap-3">
                   <InlineLoader />
-                  <p className="text-sm text-gray-400">분석 데이터를 불러오는 중...</p>
+                  <p className="text-sm text-gray-400">불러오는 중…</p>
                 </div>
               ) : categoryList.length === 0 ? (
                 <div className="p-6">
@@ -518,7 +518,7 @@ export default function AnalysisPage() {
                     onClick={() => setShowTransfers(!showTransfers)}
                     className="w-full px-5 py-4 flex items-center justify-between"
                   >
-                    <span className="text-sm font-medium text-gray-500">금융 이동 (소비에서 제외)</span>
+                    <span className="text-sm font-medium text-gray-500">이체·카드대금</span>
                     <span className="flex items-center gap-1 text-sm font-semibold text-gray-500">
                       {formatCurrency(transferTotal)}
                       <ChevronDown size={16} className={`transition-transform ${showTransfers ? 'rotate-180' : ''}`} />

@@ -34,7 +34,7 @@ export async function compressImage(
     const ctx = canvas.getContext('2d');
 
     if (!ctx) {
-      reject(new Error('Canvas context를 생성할 수 없습니다.'));
+      reject(new Error('캡처를 준비하지 못했어요. 다시 시도해 주세요.'));
       return;
     }
 
@@ -65,7 +65,7 @@ export async function compressImage(
       canvas.toBlob(
         (blob) => {
           if (!blob) {
-            reject(new Error('이미지 압축에 실패했습니다.'));
+            reject(new Error('캡처를 준비하지 못했어요. 다시 시도해 주세요.'));
             return;
           }
 
@@ -90,7 +90,7 @@ export async function compressImage(
     };
 
     img.onerror = () => {
-      reject(new Error('이미지를 로드할 수 없습니다.'));
+      reject(new Error('캡처를 열지 못했어요. 다른 캡처로 다시 시도해 주세요.'));
     };
 
     // 파일 읽기
@@ -99,7 +99,7 @@ export async function compressImage(
       img.src = e.target?.result as string;
     };
     reader.onerror = () => {
-      reject(new Error('파일을 읽을 수 없습니다.'));
+      reject(new Error('캡처를 열지 못했어요. 다른 캡처로 다시 시도해 주세요.'));
     };
     reader.readAsDataURL(file);
   });

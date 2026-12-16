@@ -36,7 +36,8 @@ function LoginForm() {
         router.refresh()
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : '로그인에 실패했습니다.')
+      console.error('로그인 실패:', err)
+      setError('이메일이나 비밀번호를 다시 확인해 주세요.')
     } finally {
       setLoading(false)
     }
@@ -53,7 +54,7 @@ function LoginForm() {
               같이봄
             </h1>
           </div>
-          <p className="text-lg text-gray-600">부부의 자산을 함께 봐요</p>
+          <p className="text-lg text-gray-600">둘이 쓰고 번 돈, 같이 봐요</p>
         </div>
 
         {/* 로그인 폼 */}
@@ -71,7 +72,7 @@ function LoginForm() {
                 onChange={(e) => setEmail(e.target.value)}
                 required
                 className="w-full px-4 py-3 rounded-xl border-2 border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#3182F6] focus:border-transparent transition-colors placeholder:text-gray-500"
-                placeholder="이메일을 입력하세요"
+                placeholder="예: hong@email.com"
                 aria-label="이메일"
               />
             </div>
@@ -88,7 +89,7 @@ function LoginForm() {
                 onChange={(e) => setPassword(e.target.value)}
                 required
                 className="w-full px-4 py-3 rounded-xl border-2 border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#3182F6] focus:border-transparent transition-colors placeholder:text-gray-500"
-                placeholder="비밀번호를 입력하세요"
+                placeholder="비밀번호"
                 aria-label="비밀번호"
               />
             </div>
@@ -109,7 +110,7 @@ function LoginForm() {
               {loading ? (
                 <span className="flex items-center justify-center gap-2">
                   <Loader2 size={20} className="animate-spin" />
-                  로그인 중...
+                  로그인 중…
                 </span>
               ) : '로그인'}
             </button>
@@ -117,14 +118,14 @@ function LoginForm() {
 
           {/* 회원가입 링크 */}
           <div className="mt-6 text-center text-sm">
-            <span className="text-gray-500">아직 계정이 없으신가요?</span>{' '}
+            <span className="text-gray-500">아직 계정이 없어요</span>{' '}
             <Link href="/signup" className="text-[#3182F6] hover:text-[#1C6DD0] font-semibold">
               회원가입
             </Link>
           </div>
           <div className="mt-3 text-center text-sm">
             <Link href="/intro" className="text-gray-400 hover:text-gray-600">
-              같이봄이 처음이라면? 소개 보기
+              같이봄이 처음이에요 · 소개 보기
             </Link>
           </div>
         </div>
@@ -139,7 +140,7 @@ export default function LoginPage() {
       <div className="flex min-h-screen items-center justify-center bg-gray-50" style={{ paddingTop: 'max(3rem, env(safe-area-inset-top))' }}>
         <div className="text-center">
           <Loader2 size={40} className="animate-spin text-[#3182F6] mx-auto mb-4" />
-          <p className="text-gray-500">로딩 중...</p>
+          <p className="text-gray-500">불러오는 중…</p>
         </div>
       </div>
     }>

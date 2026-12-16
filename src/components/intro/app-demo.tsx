@@ -142,7 +142,7 @@ export function AppDemo() {
       setToast('서연님 캡처와 합쳐지는 중…');
       for (let d = 1; d <= DAYS_IN_MONTH; d++) at(250 + d * 45, () => setFilled(d));
     });
-    at(6000, () => setToast('토스 합계와 일치 ✓  둘이 쓴 돈이 합쳐졌어요'));
+    at(6000, () => setToast('토스 합계와 같아요 ✓  둘의 수입·지출이 합쳐졌어요'));
 
     // 장면 1: 둘 다 쓴 날(5일)을 눌러 두 사람 내역을 보고, 그 주만 남기고 캘린더 접기
     at(7200, () => {
@@ -516,7 +516,7 @@ function UploadScreen({
     <div className="absolute inset-0 flex flex-col">
       <div className="flex-none border-b border-gray-100 bg-white">
         <div className="flex h-[90px] flex-col justify-end px-4 pb-4">
-          <h3 className="text-3xl font-bold text-gray-900">데이터 업로드</h3>
+          <h3 className="text-3xl font-bold text-gray-900">캡처 올리기</h3>
         </div>
       </div>
       <div className="flex-1 space-y-4 overflow-hidden bg-gray-50 p-4">
@@ -531,7 +531,7 @@ function UploadScreen({
 
         <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
           <p className="font-semibold text-gray-900">토스 캡처</p>
-          <p className="mt-1 text-sm leading-relaxed text-gray-500">소비 캘린더 화면과 카테고리별 소비 화면을 함께 올려주세요.</p>
+          <p className="mt-1 text-sm leading-relaxed text-gray-500">소비 캘린더 화면과 카테고리별 소비 화면을 함께 올려 주세요.</p>
           <div className="mt-3 flex gap-3">
             {shots.slice(0, thumbs).map((src) => (
               <div
@@ -559,12 +559,12 @@ function UploadScreen({
               thumbs === 2 ? 'bg-[#3182F6] text-white' : 'bg-gray-200 text-gray-400'
             } ${pressing ? 'scale-[0.97] bg-[#1C6DD0]' : ''}`}
           >
-            데이터 인식 시작
+            숫자 읽기
           </button>
         ) : (
           <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
             <div className="space-y-4">
-              {['이미지 업로드', 'AI 분석·저장', '저장 결과 확인'].map((label, i) => {
+              {['올리는 중', '숫자 읽는 중', '저장하는 중'].map((label, i) => {
                 const n = i + 1;
                 const done = step > n || (step === 3 && n === 3);
                 const active = step === n && !done;
@@ -582,7 +582,7 @@ function UploadScreen({
                 );
               })}
             </div>
-            <p className="mt-4 text-center text-xs text-gray-500">다른 탭이나 다른 앱을 봐도 분석은 계속돼요.</p>
+            <p className="mt-4 text-center text-xs text-gray-500">다른 탭이나 다른 앱을 봐도 계속 읽어요.</p>
           </div>
         )}
       </div>
@@ -616,7 +616,7 @@ function AnalysisScreen({ autoScroll }: { autoScroll: boolean }) {
     <div className="absolute inset-0 flex flex-col">
       <div className="flex-none border-b border-gray-100 bg-white">
         <div className="flex h-[90px] flex-col justify-end px-4 pb-4">
-          <h3 className="text-3xl font-bold text-gray-900">소비 분석</h3>
+          <h3 className="text-3xl font-bold text-gray-900">소비분석</h3>
         </div>
       </div>
       <div ref={scrollRef} className="relative flex-1 overflow-y-auto overscroll-contain bg-gray-50 [scrollbar-width:none]">

@@ -16,7 +16,7 @@ export async function POST(request: NextRequest) {
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) {
       return NextResponse.json(
-        { error: '인증이 필요합니다.' },
+        { error: '다시 로그인해 주세요.' },
         { status: 401 }
       );
     }
@@ -26,7 +26,7 @@ export async function POST(request: NextRequest) {
 
     if (!inviteCode) {
       return NextResponse.json(
-        { error: '초대 코드를 입력해주세요.' },
+        { error: '초대 코드를 입력해 주세요.' },
         { status: 400 }
       );
     }
@@ -48,7 +48,7 @@ export async function POST(request: NextRequest) {
     if (findError || !couple) {
       console.error('[JOIN] 초대 코드를 찾을 수 없음:', findError);
       return NextResponse.json(
-        { error: '유효하지 않은 초대 코드입니다.' },
+        { error: '없는 코드예요. 6자리를 다시 확인해 주세요.' },
         { status: 404 }
       );
     }
@@ -59,7 +59,7 @@ export async function POST(request: NextRequest) {
     if (couple.user1_id === user.id) {
       console.log('[JOIN] 자기 자신의 코드 사용 시도');
       return NextResponse.json(
-        { error: '자신의 초대 코드는 사용할 수 없습니다.' },
+        { error: '내가 만든 코드는 입력할 수 없어요. 배우자가 보낸 코드를 넣어 주세요.' },
         { status: 400 }
       );
     }
@@ -72,7 +72,7 @@ export async function POST(request: NextRequest) {
     const providerOf = (id: string) => providers?.find((p) => p.id === id)?.auth_provider ?? 'email';
     if (providerOf(couple.user1_id) !== providerOf(user.id)) {
       return NextResponse.json(
-        { error: '토스 앱과 웹 계정은 서로 연결할 수 없어요. 같은 곳에서 가입한 배우자의 코드를 입력해주세요.' },
+        { error: '토스 앱과 웹 계정은 서로 연결할 수 없어요. 같은 곳에서 가입한 배우자의 코드를 넣어 주세요.' },
         { status: 400 }
       );
     }
@@ -90,7 +90,7 @@ export async function POST(request: NextRequest) {
     if (couple.status === 'connected') {
       console.log('[JOIN] 이미 연결된 코드');
       return NextResponse.json(
-        { error: '이미 다른 사용자와 연결된 초대 코드입니다.' },
+        { error: '이미 쓴 코드예요. 배우자에게 새 코드를 받아 주세요.' },
         { status: 400 }
       );
     }
@@ -115,7 +115,7 @@ export async function POST(request: NextRequest) {
     if (updateError) {
       console.error('[JOIN] 커플 연결 오류:', updateError);
       return NextResponse.json(
-        { error: '커플 연결에 실패했습니다.', detail: updateError.message },
+        { error: '연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.', detail: updateError.message },
         { status: 500 }
       );
     }
@@ -124,7 +124,7 @@ export async function POST(request: NextRequest) {
     if (!updateData || updateData.length === 0) {
       console.error('[JOIN] 업데이트된 행이 없음 (RLS 정책 문제일 수 있음)');
       return NextResponse.json(
-        { error: '이미 다른 사용자와 연결된 초대 코드입니다.' },
+        { error: '이미 쓴 코드예요. 배우자에게 새 코드를 받아 주세요.' },
         { status: 409 }
       );
     }
@@ -142,12 +142,12 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      message: '커플 연결이 완료되었습니다!',
+      message: '연결됐어요!',
     });
   } catch (error) {
     console.error('커플 연결 오류:', error);
     return NextResponse.json(
-      { error: '서버 오류가 발생했습니다.' },
+      { error: '잠시 뒤 다시 시도해 주세요.' },
       { status: 500 }
     );
   }

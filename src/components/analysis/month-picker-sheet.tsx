@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
 /**
- * 소비분석 달 고르기 시트. 연도별 3열 그리드, 올린 달만 누를 수 있음.
+ * 소비분석 다른 달 보기 시트. 연도별 3열 그리드, 올린 달만 누를 수 있음.
  * `available`은 'yyyy-MM' 키 집합, `selected`는 지금 보고 있는 달 키.
  */
 export function MonthPickerSheet({
@@ -34,7 +34,7 @@ export function MonthPickerSheet({
       <div className="fixed inset-0 z-[100] bg-black/40 animate-[sheet-fade_.2s_ease-out]" onClick={onClose} />
       <div
         role="dialog"
-        aria-label="달 고르기"
+        aria-label="다른 달 보기"
         className="fixed bottom-0 left-0 right-0 z-[101] mx-auto max-w-lg rounded-t-3xl bg-white animate-[sheet-up_.28s_cubic-bezier(.2,.8,.2,1)]"
         style={{ paddingBottom: 'max(env(safe-area-inset-bottom), var(--nav-safe-bottom, 0px))' }}
       >
@@ -42,7 +42,7 @@ export function MonthPickerSheet({
           <div className="h-1 w-10 rounded-full bg-gray-300" />
         </div>
         <div className="flex items-center justify-between px-5 pb-2 pt-3">
-          <h2 className="text-lg font-bold text-gray-900">달 고르기</h2>
+          <h2 className="text-lg font-bold text-gray-900">다른 달 보기</h2>
           <button type="button" onClick={onClose} aria-label="닫기" className="rounded-full border-0 bg-transparent p-1 text-gray-400 outline-none">
             <X size={22} />
           </button>

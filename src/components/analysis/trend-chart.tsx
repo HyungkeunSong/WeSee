@@ -131,7 +131,7 @@ export function TrendChart({
               <>
                 <div className={s.key === selectedKey ? 'font-semibold text-gray-900' : 'text-gray-500'}>{s.month}월</div>
                 <div className="text-gray-400">
-                  {s.state === 'none' ? '미업로드' : s.state === 'part' ? s.missingLabel : s.state === 'live' ? '진행 중' : ' '}
+                  {s.state === 'none' ? '캡처 없음' : s.state === 'part' ? s.missingLabel : s.state === 'live' ? '진행 중' : ' '}
                 </div>
               </>
             )}

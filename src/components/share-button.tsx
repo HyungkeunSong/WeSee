@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Share, Check } from 'lucide-react';
 
 const SHARE_URL = 'https://wesee-nu.vercel.app/intro';
-const SHARE_TEXT = '둘이 쓴 돈, 캡처 두 장으로 같이 봐요. 부부 가계부 같이봄';
+const SHARE_TEXT = '둘이 쓰고 번 돈, 캡처 두 장으로 같이 봐요. 부부 가계부 같이봄';
 
 /**
  * 소개 페이지 공유 버튼.

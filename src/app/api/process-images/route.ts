@@ -28,7 +28,7 @@ export async function POST(request: NextRequest) {
     const supabase = await createClientFromRequest(request);
 
     const { data: { user }, error: authError } = await supabase.auth.getUser();
-    if (authError || !user) return fail(401, '인증이 필요합니다.');
+    if (authError || !user) return fail(401, '다시 로그인해 주세요.');
 
     const { data: coupleData, error: coupleError } = await supabase
       .from('couples')
@@ -36,16 +36,16 @@ export async function POST(request: NextRequest) {
       .or(`user1_id.eq.${user.id},user2_id.eq.${user.id}`)
       .eq('status', 'connected')
       .single();
-    if (coupleError || !coupleData) return fail(403, '커플 연결이 필요합니다.');
+    if (coupleError || !coupleData) return fail(403, '배우자와 먼저 연결해 주세요.');
 
     const body = await request.json();
     const { paths, year, month } = body as { paths: string[]; year: number; month: number };
 
-    if (!Array.isArray(paths) || paths.length === 0) return fail(400, '이미지가 없습니다.');
+    if (!Array.isArray(paths) || paths.length === 0) return fail(400, '올린 캡처가 없어요.');
     if (paths.length > MAX_IMAGES) return fail(400, `캡처는 최대 ${MAX_IMAGES}장까지 올릴 수 있어요.`);
-    if (!year || !month || month < 1 || month > 12) return fail(400, '연도와 월을 선택해주세요.');
+    if (!year || !month || month < 1 || month > 12) return fail(400, '캡처한 달을 골라 주세요.');
     if (paths.some((p) => typeof p !== 'string' || !p.startsWith(`${user.id}/`) || p.includes('..'))) {
-      return fail(403, '잘못된 이미지 경로입니다.');
+      return fail(403, '캡처를 다시 올려 주세요.');
     }
 
     const userId = user.id;
@@ -57,7 +57,7 @@ export async function POST(request: NextRequest) {
         .from(BUCKET)
         .createSignedUrls(paths, 600);
       if (signError || !signed || signed.some((s) => !s.signedUrl)) {
-        return fail(500, '이미지를 불러오지 못했어요. 다시 올려주세요.', { details: signError?.message });
+        return fail(500, '캡처를 불러오지 못했어요. 다시 올려 주세요.', { details: signError?.message });
       }
 
       // 다시 올려야 하는 실패면 캡처를 지움 (월 불일치는 같은 캡처로 재시도하므로 남겨둠)
@@ -78,7 +78,7 @@ export async function POST(request: NextRequest) {
       const calendarScreens = screens.filter((s) => s.screenType === 'calendar');
       const categoryScreens = screens.filter((s) => s.screenType === 'category');
       if (!calendarScreens.length || !categoryScreens.length) {
-        return discard(422, `${!calendarScreens.length ? '소비 캘린더' : '카테고리별 소비'} 캡처가 없어요. 함께 올려주세요.`, {
+        return discard(422, `${!calendarScreens.length ? '소비 캘린더' : '카테고리별 소비'} 캡처가 없어요. 함께 올려 주세요.`, {
           code: 'MISSING_SCREEN',
         });
       }
@@ -91,7 +91,7 @@ export async function POST(request: NextRequest) {
         });
       }
       if (readMonths.length === 1 && readMonths[0] !== month) {
-        return fail(409, `캡처는 ${readMonths[0]}월 화면인데 ${month}월을 선택했어요.`, {
+        return fail(409, `캡처는 ${readMonths[0]}월 화면인데 ${month}월을 골랐어요.`, {
           code: 'MONTH_MISMATCH',
           readMonth: readMonths[0],
         });
@@ -101,7 +101,7 @@ export async function POST(request: NextRequest) {
       const analysis = mergeCategoryScreens(categoryScreens, year, month);
 
       if (Object.keys(calendar.dailyTransactions).length === 0 && Object.keys(analysis.categoryAnalysis).length === 0) {
-        return discard(422, '캡처에서 금액을 읽지 못했어요. 화면이 잘 보이게 다시 캡처해주세요.');
+        return discard(422, '캡처에서 금액을 읽지 못했어요. 화면이 잘 보이게 다시 캡처해 주세요.');
       }
 
       const financialData: FinancialData = {
@@ -136,7 +136,7 @@ export async function POST(request: NextRequest) {
 
       if (recordError) {
         console.error('[PROCESS] DB 저장 오류:', recordError);
-        return fail(500, '데이터 저장에 실패했습니다.', { details: recordError.message });
+        return fail(500, '저장하지 못했어요. 다시 시도해 주세요.', { details: recordError.message });
       }
 
       // 분석이 끝난 캡처는 보관하지 않음
@@ -157,7 +157,7 @@ export async function POST(request: NextRequest) {
     return await work;
   } catch (error) {
     console.error('이미지 처리 오류:', error);
-    return fail(500, '이미지 처리 중 오류가 발생했습니다.', {
+    return fail(500, '캡처를 읽지 못했어요. 다시 올려 주세요.', {
       details: error instanceof Error ? error.message : '알 수 없는 오류',
     });
   }

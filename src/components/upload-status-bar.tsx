@@ -36,7 +36,7 @@ export default function UploadStatusBar() {
     phase.kind === 'processing' ? (
       <div className="flex items-center gap-2 text-gray-700">
         <Loader2 className="h-4 w-4 animate-spin text-[#3182F6]" />
-        <span>{phase.month}월 캡처 분석 중… 다른 화면을 봐도 계속돼요</span>
+        <span>{phase.month}월 캡처 읽는 중… 다른 화면을 봐도 계속돼요</span>
       </div>
     ) : phase.kind === 'done' ? (
       <div className="flex items-center gap-2 text-green-700">
@@ -53,8 +53,8 @@ export default function UploadStatusBar() {
           {phase.kind === 'review'
             ? `${phase.month}월 숫자 중 확인이 필요한 게 있어요`
             : phase.kind === 'monthMismatch'
-            ? '캡처 월이 선택한 월과 달라요'
-            : '업로드에 실패했어요'}
+            ? '캡처한 달과 고른 달이 달라요'
+            : '캡처를 올리지 못했어요'}
         </span>
         <span className="font-semibold text-[#3182F6]">확인하기</span>
       </button>

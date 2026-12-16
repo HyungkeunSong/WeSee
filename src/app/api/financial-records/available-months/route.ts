@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) {
       return NextResponse.json(
-        { error: '인증이 필요합니다.' },
+        { error: '다시 로그인해 주세요.' },
         { status: 401 }
       );
     }
@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
 
     if (coupleError || !coupleData) {
       return NextResponse.json(
-        { error: '커플 연결이 필요합니다.' },
+        { error: '배우자와 먼저 연결해 주세요.' },
         { status: 403 }
       );
     }
@@ -46,7 +46,7 @@ export async function GET(request: NextRequest) {
     if (recordsError) {
       console.error('재무 기록 조회 오류:', recordsError);
       return NextResponse.json(
-        { error: '데이터 조회에 실패했습니다.' },
+        { error: '불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.' },
         { status: 500 }
       );
     }
@@ -62,7 +62,7 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     console.error('월 목록 조회 오류:', error);
     return NextResponse.json(
-      { error: '서버 오류가 발생했습니다.' },
+      { error: '잠시 뒤 다시 시도해 주세요.' },
       { status: 500 }
     );
   }

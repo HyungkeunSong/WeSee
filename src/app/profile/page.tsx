@@ -60,11 +60,11 @@ export default function ProfilePage() {
 
   const uploadAvatarFile = async (file: File) => {
     if (file.size > 5 * 1024 * 1024) {
-      setError('파일 크기는 5MB 이하여야 합니다.');
+      setError('5MB보다 작은 사진만 올릴 수 있어요.');
       return;
     }
     if (!file.type.startsWith('image/')) {
-      setError('이미지 파일만 업로드 가능합니다.');
+      setError('사진 파일만 올릴 수 있어요.');
       return;
     }
     setIsUploadingAvatar(true);
@@ -82,10 +82,10 @@ export default function ProfilePage() {
         await refetchProfile();
       } else {
         const errorData = await response.json();
-        setError(errorData.error || '이미지 업로드에 실패했습니다.');
+        setError(errorData.error || '사진을 올리지 못했어요. 다시 시도해 주세요.');
       }
     } catch (err) {
-      setError('이미지 업로드 중 오류가 발생했습니다.');
+      setError('사진을 올리지 못했어요. 다시 시도해 주세요.');
     } finally {
       setIsUploadingAvatar(false);
     }
@@ -117,9 +117,9 @@ export default function ProfilePage() {
         avatarUrl,
       });
       await loadCoupleStatus();
-      alert('프로필이 업데이트되었습니다!');
+      alert('저장했어요');
     } catch (err) {
-      setError('프로필 업데이트에 실패했습니다.');
+      setError('저장하지 못했어요. 다시 시도해 주세요.');
     }
   };
 
@@ -136,10 +136,10 @@ export default function ProfilePage() {
         await loadCoupleStatus();
       } else {
         const errorData = await response.json();
-        setError(errorData.error || '초대 코드 생성에 실패했습니다.');
+        setError(errorData.error || '초대 코드를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.');
       }
     } catch (error) {
-      setError('초대 코드 생성에 실패했습니다.');
+      setError('초대 코드를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.');
     } finally {
       setIsGenerating(false);
     }
@@ -154,10 +154,10 @@ export default function ProfilePage() {
       return handleCopyInviteCode();
     }
     const inviteUrl = `${window.location.origin}/invite/${inviteCode}`;
-    const shareText = `같이봄에서 함께 재무 관리를 시작해요!\n초대 코드: ${inviteCode}\n\n또는 아래 링크를 클릭하세요:\n${inviteUrl}`;
+    const shareText = `같이봄에서 우리 가계부를 같이 봐요.\n아래 링크를 누르거나 초대 코드를 입력해 주세요.\n초대 코드: ${inviteCode}\n${inviteUrl}`;
     if (navigator.share) {
       try {
-        await navigator.share({ title: '같이봄 커플 초대', text: shareText, url: inviteUrl });
+        await navigator.share({ title: '같이봄 초대', text: shareText, url: inviteUrl });
       } catch (error) {
         if ((error as Error).name !== 'AbortError') await handleCopyInviteCode();
       }
@@ -171,18 +171,18 @@ export default function ProfilePage() {
       const inviteUrl = `${window.location.origin}/invite/${inviteCode}`;
       const shareText = IS_TOSS
         ? `토스에서 같이봄을 열고 초대 코드를 입력해 주세요.\n초대 코드: ${inviteCode}`
-        : `같이봄에서 함께 재무 관리를 시작해요!\n초대 코드: ${inviteCode}\n링크: ${inviteUrl}`;
+        : `같이봄에서 우리 가계부를 같이 봐요.\n아래 링크를 누르거나 초대 코드를 입력해 주세요.\n초대 코드: ${inviteCode}\n${inviteUrl}`;
       await navigator.clipboard.writeText(shareText);
       setCopySuccess(true);
       setTimeout(() => setCopySuccess(false), 2000);
     } catch (error) {
-      setError('복사에 실패했습니다.');
+      setError('복사하지 못했어요. 코드를 직접 알려 주세요.');
     }
   };
 
   const handleJoinCouple = async () => {
     if (!inputInviteCode.trim()) {
-      setError('초대 코드를 입력해주세요.');
+      setError('초대 코드를 입력해 주세요.');
       return;
     }
     setError('');
@@ -200,15 +200,10 @@ export default function ProfilePage() {
         await loadCoupleStatus();
         setTimeout(() => setJoinSuccess(false), 3000);
       } else {
-        const errorMessages: Record<string, string> = {
-          '유효하지 않은 초대 코드입니다.': '입력하신 초대 코드를 찾을 수 없습니다. 코드를 다시 확인해주세요.',
-          '자신의 초대 코드는 사용할 수 없습니다.': '본인이 생성한 코드는 사용할 수 없습니다. 배우자가 생성한 코드를 입력해주세요.',
-          '이미 다른 사용자와 연결된 초대 코드입니다.': '이미 사용된 초대 코드입니다. 새로운 초대 코드를 요청해주세요.',
-        };
-        setError(errorMessages[data.error] || data.error || '커플 연결에 실패했습니다.');
+        setError(data.error || '연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
       }
     } catch (err) {
-      setError('네트워크 오류가 발생했습니다.');
+      setError('연결하지 못했어요. 인터넷 연결을 확인해 주세요.');
     } finally {
       setIsJoining(false);
     }
@@ -275,13 +270,13 @@ export default function ProfilePage() {
               </div>
 
               <div className="mb-3">
-                <label className="block text-sm font-medium text-gray-600 mb-1.5">닉네임</label>
+                <label className="block text-sm font-medium text-gray-600 mb-1.5">이름</label>
                 <input
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#3182F6] outline-none text-gray-900"
-                  placeholder="닉네임"
+                  placeholder="예: 민준"
                   maxLength={20}
                 />
               </div>
@@ -299,13 +294,13 @@ export default function ProfilePage() {
                 disabled={updateProfileMutation.isPending || isUploadingAvatar}
                 className="w-full py-3 bg-[#3182F6] hover:bg-[#1C6DD0] text-white rounded-xl font-medium transition-colors"
               >
-                {updateProfileMutation.isPending ? '저장 중...' : '저장'}
+                {updateProfileMutation.isPending ? '저장 중…' : '저장'}
               </button>
             </div>
 
-            {/* 커플 연결 */}
+            {/* 배우자와 연결 */}
             <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
-              <h2 className="text-lg font-bold text-gray-900 mb-4">커플 연결</h2>
+              <h2 className="text-lg font-bold text-gray-900 mb-4">배우자와 연결</h2>
               
               {isLoadingCoupleStatus ? (
                 <div className="flex items-center justify-center py-12"><div className="w-8 h-8 border-3 border-gray-200 border-t-[#3182F6] rounded-full animate-spin"></div></div>
@@ -313,7 +308,7 @@ export default function ProfilePage() {
                 <div className="space-y-3">
                   <div className="flex items-center gap-4 p-4 bg-gray-50 rounded-xl">
                     <div className="w-14 h-14 rounded-full bg-gradient-to-br from-pink-500 to-purple-600 flex items-center justify-center flex-shrink-0 overflow-hidden">
-                      {coupleStatus.partner?.avatarUrl ? <img src={coupleStatus.partner.avatarUrl} alt="파트너" className="w-full h-full object-cover brightness-[0.97] saturate-[0.9]" /> : <span className="text-white text-xl font-semibold">{coupleStatus.partner?.name?.charAt(0) || '?'}</span>}
+                      {coupleStatus.partner?.avatarUrl ? <img src={coupleStatus.partner.avatarUrl} alt="배우자" className="w-full h-full object-cover brightness-[0.97] saturate-[0.9]" /> : <span className="text-white text-xl font-semibold">{coupleStatus.partner?.name?.charAt(0) || '?'}</span>}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
@@ -323,15 +318,15 @@ export default function ProfilePage() {
                       {!IS_TOSS && <p className="text-sm text-gray-500 truncate">{coupleStatus.partner?.email}</p>}
                     </div>
                   </div>
-                  <button className="w-full py-2 text-sm text-gray-400 hover:text-red-600 transition-colors" onClick={() => alert('연결 해제 기능은 준비 중입니다.')}>연결 해제</button>
+                  <button className="w-full py-2 text-sm text-gray-400 hover:text-red-600 transition-colors" onClick={() => alert('연결 해제는 아직 준비 중이에요.')}>연결 해제</button>
                 </div>
               ) : isPending ? (
                 <div className="space-y-4">
-                  <div className="text-center"><div className="flex items-center justify-center gap-2 text-amber-600 mb-2"><Clock size={16} /><span className="text-sm font-medium">대기 중</span></div><p className="text-xs text-gray-500">배우자가 아래 코드를 입력하면 연결됩니다</p></div>
+                  <div className="text-center"><div className="flex items-center justify-center gap-2 text-amber-600 mb-2"><Clock size={16} /><span className="text-sm font-medium">기다리는 중</span></div><p className="text-xs text-gray-500">배우자가 아래 코드를 입력하면 연결돼요</p></div>
                   <div className="bg-gray-50 rounded-xl p-4">
                     <p className="text-2xl font-bold text-gray-900 tracking-wider font-mono text-center mb-4">{inviteCode}</p>
                     <div className="flex gap-2">
-                      <button onClick={handleShareInviteCode} className="flex-1 py-3 bg-[#3182F6] hover:bg-[#1C6DD0] text-white rounded-xl font-medium flex items-center justify-center gap-2 text-sm"><Share2 size={16} />공유</button>
+                      <button onClick={handleShareInviteCode} className="flex-1 py-3 bg-[#3182F6] hover:bg-[#1C6DD0] text-white rounded-xl font-medium flex items-center justify-center gap-2 text-sm"><Share2 size={16} />보내기</button>
                       <button onClick={handleCopyInviteCode} className={`px-4 py-3 rounded-xl transition-colors ${copySuccess ? 'bg-green-600 text-white' : 'bg-gray-100 text-gray-700'}`}>{copySuccess ? <Check size={16} /> : <Copy size={16} />}</button>
                     </div>
                   </div>
@@ -339,18 +334,18 @@ export default function ProfilePage() {
               ) : (
                 <div className="space-y-4">
                   <div className="flex border-b border-gray-200">
-                    <button onClick={() => setInviteMode('create')} className={`flex-1 py-3 text-sm font-medium border-b-2 ${inviteMode === 'create' ? 'text-[#3182F6] border-[#3182F6]' : 'text-gray-400 border-transparent'}`}>초대하기</button>
-                    <button onClick={() => setInviteMode('join')} className={`flex-1 py-3 text-sm font-medium border-b-2 ${inviteMode === 'join' ? 'text-[#3182F6] border-[#3182F6]' : 'text-gray-400 border-transparent'}`}>초대받기</button>
+                    <button onClick={() => setInviteMode('create')} className={`flex-1 py-3 text-sm font-medium border-b-2 ${inviteMode === 'create' ? 'text-[#3182F6] border-[#3182F6]' : 'text-gray-400 border-transparent'}`}>내가 초대하기</button>
+                    <button onClick={() => setInviteMode('join')} className={`flex-1 py-3 text-sm font-medium border-b-2 ${inviteMode === 'join' ? 'text-[#3182F6] border-[#3182F6]' : 'text-gray-400 border-transparent'}`}>받은 코드 입력</button>
                   </div>
                   {inviteMode === 'create' ? (
                     <div className="pt-2">
                       {inviteCode ? (
                         <div className="bg-gray-50 rounded-xl p-4 text-center">
                           <p className="text-xl font-bold mb-3">{inviteCode}</p>
-                          <button onClick={handleShareInviteCode} className="w-full py-3 bg-[#3182F6] text-white rounded-xl">공유하기</button>
+                          <button onClick={handleShareInviteCode} className="w-full py-3 bg-[#3182F6] text-white rounded-xl">배우자에게 보내기</button>
                         </div>
                       ) : (
-                        <button onClick={handleGenerateInviteCode} className="w-full py-3 bg-[#3182F6] text-white rounded-xl">초대 코드 생성</button>
+                        <button onClick={handleGenerateInviteCode} className="w-full py-3 bg-[#3182F6] text-white rounded-xl">코드 만들기</button>
                       )}
                     </div>
                   ) : (

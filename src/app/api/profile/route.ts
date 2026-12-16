@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) {
       return NextResponse.json(
-        { error: '인증이 필요합니다.' },
+        { error: '다시 로그인해 주세요.' },
         { status: 401 }
       );
     }
@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
     if (profileError) {
       console.error('프로필 조회 오류:', profileError);
       return NextResponse.json(
-        { error: '프로필 조회에 실패했습니다.' },
+        { error: '프로필을 불러오지 못했어요.' },
         { status: 500 }
       );
     }
@@ -42,7 +42,7 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     console.error('프로필 조회 오류:', error);
     return NextResponse.json(
-      { error: '서버 오류가 발생했습니다.' },
+      { error: '잠시 뒤 다시 시도해 주세요.' },
       { status: 500 }
     );
   }
@@ -56,7 +56,7 @@ export async function PUT(request: NextRequest) {
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) {
       return NextResponse.json(
-        { error: '인증이 필요합니다.' },
+        { error: '다시 로그인해 주세요.' },
         { status: 401 }
       );
     }
@@ -79,7 +79,7 @@ export async function PUT(request: NextRequest) {
     if (updateError) {
       console.error('프로필 업데이트 오류:', updateError);
       return NextResponse.json(
-        { error: '프로필 업데이트에 실패했습니다.' },
+        { error: '저장하지 못했어요. 다시 시도해 주세요.' },
         { status: 500 }
       );
     }
@@ -91,7 +91,7 @@ export async function PUT(request: NextRequest) {
   } catch (error) {
     console.error('프로필 업데이트 오류:', error);
     return NextResponse.json(
-      { error: '서버 오류가 발생했습니다.' },
+      { error: '잠시 뒤 다시 시도해 주세요.' },
       { status: 500 }
     );
   }

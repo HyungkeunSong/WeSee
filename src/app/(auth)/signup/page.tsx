@@ -37,12 +37,12 @@ function SignupForm() {
 
     // 비밀번호 확인
     if (password !== confirmPassword) {
-      setError('비밀번호가 일치하지 않습니다.')
+      setError('두 비밀번호가 달라요. 다시 확인해 주세요.')
       return
     }
 
     if (password.length < 6) {
-      setError('비밀번호는 최소 6자 이상이어야 합니다.')
+      setError('비밀번호는 6자 이상으로 정해 주세요.')
       return
     }
 
@@ -66,7 +66,8 @@ function SignupForm() {
         setShowSuccess(true)
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : '회원가입에 실패했습니다.')
+      console.error('가입 실패:', err)
+      setError(err instanceof Error && /registered/i.test(err.message) ? '이미 가입한 이메일이에요. 로그인해 주세요.' : '가입하지 못했어요. 잠시 뒤 다시 시도해 주세요.')
     } finally {
       setLoading(false)
     }
@@ -88,11 +89,11 @@ function SignupForm() {
         setShowSuccess(false)
       } else {
         const errorData = await response.json().catch(() => ({ error: '알 수 없는 오류' }))
-        setError(errorData.error || '초대 코드 생성에 실패했습니다.')
+        setError(errorData.error || '초대 코드를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.')
       }
     } catch (error) {
       console.error('초대 코드 생성 오류:', error)
-      setError('초대 코드 생성에 실패했습니다. 잠시 후 다시 시도해주세요.')
+      setError('초대 코드를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.')
     } finally {
       setIsGeneratingCode(false)
     }
@@ -110,7 +111,7 @@ function SignupForm() {
 
   const handleJoinCouple = async () => {
     if (joinCode.length !== 6) {
-      setError('초대 코드는 6자리여야 합니다.')
+      setError('초대 코드 6자리를 모두 입력해 주세요.')
       return
     }
 
@@ -132,11 +133,11 @@ function SignupForm() {
         setShowJoinInput(false)
       } else {
         const errorData = await response.json().catch(() => ({ error: '알 수 없는 오류' }))
-        setError(errorData.error || '초대 코드 입력에 실패했습니다.')
+        setError(errorData.error || '연결하지 못했어요. 코드를 확인해 주세요.')
       }
     } catch (error) {
       console.error('커플 연결 오류:', error)
-      setError('연결에 실패했습니다. 잠시 후 다시 시도해주세요.')
+      setError('연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.')
     } finally {
       setIsJoining(false)
     }
@@ -164,20 +165,20 @@ function SignupForm() {
                 <Check size={40} className="text-white" strokeWidth={3} />
               </div>
               <h1 className="text-2xl font-bold text-gray-900 mb-2">
-                연결 완료!
+                연결됐어요!
               </h1>
-              <p className="text-gray-600">배우자와 연결되었습니다</p>
+              <p className="text-gray-600">이제 둘의 수입·지출이 한 캘린더에 합쳐져요</p>
             </div>
 
             {/* 안내 카드 */}
             <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
               <div className="text-center">
                 <p className="text-gray-700 mb-4">
-                  이제 함께 가계부를 사용할 수 있어요
+                  토스 캡처를 올리면 바로 볼 수 있어요
                 </p>
                 <div className="bg-blue-50 rounded-xl p-4">
                   <p className="text-sm text-blue-800">
-                    홈 화면에서 두 분의 재무 내역을 함께 볼 수 있습니다
+                    캡처는 한 달에 한 번, 각자 두 장이면 돼요
                   </p>
                 </div>
               </div>
@@ -225,9 +226,9 @@ function SignupForm() {
                 <Key size={28} className="text-white" />
               </div>
               <h1 className="text-2xl font-bold text-gray-900">
-                초대 코드 입력
+                받은 코드 입력
               </h1>
-              <p className="text-gray-600">배우자에게 받은 코드를 입력하세요</p>
+              <p className="text-gray-600">배우자에게 받은 6자리 코드를 입력해 주세요</p>
             </div>
 
             {/* 입력 카드 */}
@@ -249,7 +250,7 @@ function SignupForm() {
                 {isJoining ? (
                   <span className="flex items-center justify-center gap-2">
                     <Loader2 size={20} className="animate-spin" />
-                    연결 중...
+                    연결 중…
                   </span>
                 ) : '연결하기'}
               </button>
@@ -262,7 +263,7 @@ function SignupForm() {
 
               <div className="bg-gray-50 rounded-xl p-4 mt-4">
                 <p className="text-xs text-gray-600 text-center">
-                  배우자가 먼저 앱을 설치하고 초대 코드를 생성한 후 공유해야 합니다
+                  배우자가 먼저 가입해서 코드를 만들어 보내 줘야 해요
                 </p>
               </div>
             </div>
@@ -287,10 +288,10 @@ function SignupForm() {
             {/* 성공 메시지 */}
             <div className="space-y-2 animate-fade-in-up">
               <h1 className="text-3xl font-bold text-gray-900">
-                회원가입 완료!
+                가입했어요
               </h1>
               <p className="text-lg text-gray-500">
-                같이봄에 오신 것을 환영합니다
+                같이봄을 시작해요
               </p>
             </div>
           </div>
@@ -328,9 +329,9 @@ function SignupForm() {
                 <Check size={40} className="text-white" strokeWidth={3} />
               </div>
               <h1 className="text-2xl font-bold text-gray-900 mb-2">
-                초대 코드 생성 완료!
+                초대 코드를 만들었어요
               </h1>
-              <p className="text-gray-600">배우자에게 이 코드를 공유하세요</p>
+              <p className="text-gray-600">배우자에게 이 코드를 보내 주세요</p>
             </div>
 
             {/* 초대 코드 카드 */}
@@ -354,12 +355,12 @@ function SignupForm() {
                   {copySuccess ? (
                     <>
                       <Check size={18} />
-                      복사 완료
+                      복사했어요
                     </>
                   ) : (
                     <>
                       <Copy size={18} />
-                      초대 코드 복사하기
+                      코드 복사
                     </>
                   )}
                 </button>
@@ -367,7 +368,7 @@ function SignupForm() {
                 {/* 안내 문구 */}
                 <div className="bg-gray-50 rounded-xl p-3 mt-4">
                   <p className="text-xs text-gray-500">
-                    메뉴 → 내 프로필에서 초대 코드를 다시 확인할 수 있습니다
+                    코드는 메뉴 → 내 프로필에서 다시 볼 수 있어요
                   </p>
                 </div>
               </div>
@@ -399,7 +400,7 @@ function SignupForm() {
               같이봄
             </h1>
           </div>
-          <p className="text-lg text-gray-600">부부의 자산을 함께 봐요</p>
+          <p className="text-lg text-gray-600">둘이 쓰고 번 돈, 같이 봐요</p>
         </div>
 
         {/* 회원가입 폼 */}
@@ -417,7 +418,7 @@ function SignupForm() {
                 onChange={(e) => setName(e.target.value)}
                 required
                 className="w-full px-4 py-3 rounded-xl border-2 border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#3182F6] focus:border-transparent transition-colors placeholder:text-gray-500"
-                placeholder="이름을 입력하세요"
+                placeholder="예: 민준"
                 aria-label="이름"
               />
             </div>
@@ -434,7 +435,7 @@ function SignupForm() {
                 onChange={(e) => setEmail(e.target.value)}
                 required
                 className="w-full px-4 py-3 rounded-xl border-2 border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#3182F6] focus:border-transparent transition-colors placeholder:text-gray-500"
-                placeholder="이메일을 입력하세요 (예: hong@email.com)"
+                placeholder="예: hong@email.com"
                 aria-label="이메일"
               />
             </div>
@@ -469,7 +470,7 @@ function SignupForm() {
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 required
                 className="w-full px-4 py-3 rounded-xl border-2 border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#3182F6] focus:border-transparent transition-colors placeholder:text-gray-500"
-                placeholder="비밀번호를 다시 입력하세요"
+                placeholder="한 번 더 입력"
                 aria-label="비밀번호 확인"
                 minLength={6}
               />
@@ -491,15 +492,15 @@ function SignupForm() {
               {loading ? (
                 <span className="flex items-center justify-center gap-2">
                   <Loader2 size={20} className="animate-spin" />
-                  가입 중...
+                  가입 중…
                 </span>
-              ) : '회원가입'}
+              ) : '가입하기'}
             </button>
           </form>
 
           {/* 로그인 링크 */}
           <div className="mt-6 text-center text-sm">
-            <span className="text-gray-500">이미 계정이 있으신가요?</span>{' '}
+            <span className="text-gray-500">이미 계정이 있어요</span>{' '}
             <Link href="/login" className="text-[#3182F6] hover:text-[#1C6DD0] font-semibold">
               로그인
             </Link>
@@ -516,7 +517,7 @@ export default function SignupPage() {
       <div className="flex min-h-screen items-center justify-center bg-gray-50" style={{ paddingTop: 'max(3rem, env(safe-area-inset-top))' }}>
         <div className="text-center">
           <Loader2 size={40} className="animate-spin text-[#3182F6] mx-auto mb-4" />
-          <p className="text-gray-500">로딩 중...</p>
+          <p className="text-gray-500">불러오는 중…</p>
         </div>
       </div>
     }>

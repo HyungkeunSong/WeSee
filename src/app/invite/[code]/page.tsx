@@ -67,16 +67,11 @@ function InviteContent() {
         }, 2000);
       } else {
         setStatus('error');
-        const errorMessages: Record<string, string> = {
-          '유효하지 않은 초대 코드입니다.': '초대 코드를 찾을 수 없습니다',
-          '자신의 초대 코드는 사용할 수 없습니다.': '본인이 생성한 코드는 사용할 수 없습니다',
-          '이미 다른 사용자와 연결된 초대 코드입니다.': '이미 사용된 초대 코드입니다',
-        };
-        setError(errorMessages[data.error] || data.error || '커플 연결에 실패했습니다');
+        setError(data.error || '연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
       }
     } catch (err) {
       setStatus('error');
-      setError('네트워크 오류가 발생했습니다');
+      setError('연결하지 못했어요. 인터넷 연결을 확인해 주세요.');
       console.error('초대 처리 오류:', err);
     }
   };
@@ -101,8 +96,8 @@ function InviteContent() {
               <div className="space-y-4">
                 <Loader2 size={48} className="text-[#3182F6] animate-spin mx-auto" />
                 <div>
-                  <h2 className="text-xl font-bold text-gray-900 mb-1">초대 확인 중</h2>
-                  <p className="text-gray-500 text-sm">초대 코드를 확인하고 있습니다</p>
+                  <h2 className="text-xl font-bold text-gray-900 mb-1">코드 확인 중</h2>
+                  <p className="text-gray-500 text-sm">초대 코드를 확인하고 있어요</p>
                 </div>
               </div>
             )}
@@ -111,7 +106,7 @@ function InviteContent() {
               <div className="space-y-4">
                 <Loader2 size={48} className="text-[#FF6B9D] animate-spin mx-auto" />
                 <div>
-                  <h2 className="text-xl font-bold text-gray-900 mb-1">커플 연결 중</h2>
+                  <h2 className="text-xl font-bold text-gray-900 mb-1">연결하는 중</h2>
                   <p className="text-gray-500 text-sm">
                     초대 코드: <span className="font-mono font-semibold text-gray-900">{inviteCode}</span>
                   </p>
@@ -125,15 +120,15 @@ function InviteContent() {
                   <Check size={32} className="text-white" strokeWidth={3} />
                 </div>
                 <div>
-                  <h2 className="text-xl font-bold text-gray-900 mb-1">연결 완료!</h2>
-                  <p className="text-gray-600 text-sm">커플 연결이 완료되었습니다</p>
+                  <h2 className="text-xl font-bold text-gray-900 mb-1">연결됐어요!</h2>
+                  <p className="text-gray-600 text-sm">이제 둘의 수입·지출이 한 캘린더에 합쳐져요</p>
                 </div>
                 <div className="bg-green-50 rounded-xl p-4">
                   <p className="text-green-700 text-sm">
-                    이제 배우자와 함께 재무를 관리할 수 있습니다
+                    토스 캡처를 올리면 바로 볼 수 있어요
                   </p>
                 </div>
-                <p className="text-xs text-gray-400">잠시 후 프로필 페이지로 이동합니다...</p>
+                <p className="text-xs text-gray-400">잠시 뒤 내 프로필로 넘어가요</p>
               </div>
             )}
 
@@ -143,7 +138,7 @@ function InviteContent() {
                   <X size={32} className="text-white" strokeWidth={3} />
                 </div>
                 <div>
-                  <h2 className="text-xl font-bold text-gray-900 mb-1">연결 실패</h2>
+                  <h2 className="text-xl font-bold text-gray-900 mb-1">연결하지 못했어요</h2>
                   <p className="text-gray-600 text-sm">{error}</p>
                 </div>
                 <div className="bg-red-50 rounded-xl p-4 text-left">
@@ -151,7 +146,7 @@ function InviteContent() {
                     초대 코드: <span className="font-mono">{inviteCode}</span>
                   </p>
                   <p className="text-red-600 text-xs">
-                    코드가 올바른지 확인하거나 새로운 코드를 요청해주세요
+                    코드를 다시 확인하거나 배우자에게 새 코드를 받아 주세요
                   </p>
                 </div>
                 <div className="space-y-2">
@@ -163,7 +158,7 @@ function InviteContent() {
                   </button>
                   <Link href="/profile" className="block">
                     <button className="w-full py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl font-medium transition-colors">
-                      프로필로 이동
+                      내 프로필로 가기
                     </button>
                   </Link>
                 </div>
@@ -176,19 +171,19 @@ function InviteContent() {
                   <AlertCircle size={32} className="text-amber-600" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-bold text-gray-900 mb-1">이미 연결됨</h2>
+                  <h2 className="text-xl font-bold text-gray-900 mb-1">이미 연결돼 있어요</h2>
                   <p className="text-gray-600 text-sm">
-                    <strong>{partnerName}</strong>님과 연결되어 있습니다
+                    <strong>{partnerName}</strong>님과 연결돼 있어요
                   </p>
                 </div>
                 <div className="bg-amber-50 rounded-xl p-4">
                   <p className="text-amber-800 text-sm">
-                    새로운 커플과 연결하려면 현재 연결을 먼저 해제해주세요
+                    한 사람과만 연결할 수 있어요
                   </p>
                 </div>
                 <Link href="/profile" className="block">
                   <button className="w-full py-3 bg-[#3182F6] hover:bg-[#1C6DD0] text-white rounded-xl font-semibold transition-colors">
-                    프로필로 이동
+                    내 프로필로 가기
                   </button>
                 </Link>
               </div>
@@ -200,15 +195,15 @@ function InviteContent() {
                   <Lock size={28} className="text-[#3182F6]" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-bold text-gray-900 mb-1">로그인 필요</h2>
-                  <p className="text-gray-600 text-sm">커플 연결을 위해 먼저 로그인해주세요</p>
+                  <h2 className="text-xl font-bold text-gray-900 mb-1">로그인해 주세요</h2>
+                  <p className="text-gray-600 text-sm">로그인하면 바로 연결해요</p>
                 </div>
                 <div className="bg-blue-50 rounded-xl p-4">
                   <p className="text-blue-800 text-sm">
-                    로그인 후 자동으로 커플 연결이 진행됩니다
+                    이 코드는 로그인한 뒤에 자동으로 입력돼요
                   </p>
                 </div>
-                <p className="text-xs text-gray-400">로그인 페이지로 이동합니다...</p>
+                <p className="text-xs text-gray-400">로그인 화면으로 넘어가요</p>
               </div>
             )}
           </div>
@@ -217,7 +212,7 @@ function InviteContent() {
 
       {/* 하단 정보 */}
       <div className="py-6 text-center">
-        <p className="text-sm text-gray-400">같이봄에서 함께 재무를 관리하세요</p>
+        <p className="text-sm text-gray-400">둘이 쓰고 번 돈, 같이 봐요</p>
       </div>
     </div>
   );
@@ -229,7 +224,7 @@ export default function InvitePage() {
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="flex flex-col items-center gap-3">
           <Loader2 size={40} className="text-[#3182F6] animate-spin" />
-          <p className="text-gray-500 text-sm">로딩 중...</p>
+          <p className="text-gray-500 text-sm">불러오는 중…</p>
         </div>
       </div>
     }>

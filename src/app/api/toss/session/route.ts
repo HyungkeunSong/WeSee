@@ -32,9 +32,9 @@ export async function POST(request: NextRequest) {
   try {
     ;({ code } = await request.json())
   } catch {
-    return fail(400, '잘못된 요청입니다.')
+    return fail(400, '다시 시도해 주세요.')
   }
-  if (typeof code !== 'string' || !code || code.length > 512) return fail(400, '인증 코드가 없습니다.')
+  if (typeof code !== 'string' || !code || code.length > 512) return fail(400, '토스 로그인을 다시 해 주세요.')
 
   // 1. 코드 → anonKey
   let exchanged
@@ -42,12 +42,12 @@ export async function POST(request: NextRequest) {
     exchanged = await exchangeAnonKeyCode(code)
   } catch (e) {
     console.error('[TOSS] 교환 API 호출 실패:', e instanceof Error ? e.message : e)
-    return fail(502, '토스 인증 서버에 연결하지 못했어요.')
+    return fail(502, '토스 로그인에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.')
   }
   if (!exchanged.ok) {
     console.warn('[TOSS] 코드 교환 실패:', exchanged)
     const rateLimited = exchanged.errorCode === '4095'
-    return fail(rateLimited ? 429 : 401, rateLimited ? '잠시 후 다시 시도해주세요.' : '토스 인증에 실패했어요.', {
+    return fail(rateLimited ? 429 : 401, rateLimited ? '잠시 뒤 다시 시도해 주세요.' : '토스 로그인을 하지 못했어요. 다시 시도해 주세요.', {
       tossResultType: exchanged.resultType,
       tossErrorCode: exchanged.errorCode,
       ...(exchanged.retryAfterSeconds ? { retryAfterSeconds: exchanged.retryAfterSeconds } : {}),
@@ -71,7 +71,7 @@ export async function POST(request: NextRequest) {
       userId = await findUserId()
       if (!userId) {
         console.error('[TOSS] 사용자 생성 실패:', error?.message)
-        return fail(500, '계정을 만들지 못했어요.')
+        return fail(500, '계정을 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.')
       }
     } else {
       userId = data.user.id
@@ -86,7 +86,7 @@ export async function POST(request: NextRequest) {
   const tokenHash = link?.properties?.hashed_token
   if (linkError || !tokenHash) {
     console.error('[TOSS] generateLink 실패:', linkError?.message)
-    return fail(500, '세션을 만들지 못했어요.')
+    return fail(500, '로그인하지 못했어요. 잠시 뒤 다시 시도해 주세요.')
   }
   const anon = createSupabaseClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
@@ -95,7 +95,7 @@ export async function POST(request: NextRequest) {
   const session = otp?.session
   if (otpError || !session || session.user.id !== userId) {
     console.error('[TOSS] verifyOtp 실패:', otpError?.message)
-    return fail(500, '세션을 만들지 못했어요.')
+    return fail(500, '로그인하지 못했어요. 잠시 뒤 다시 시도해 주세요.')
   }
 
   return NextResponse.json({

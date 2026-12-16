@@ -46,7 +46,7 @@ export function NicknameScreen() {
         disabled={!trimmed || update.isPending}
         className="w-full rounded-2xl bg-[#3182F6] py-4 text-base font-semibold text-white disabled:bg-gray-200 disabled:text-gray-400"
       >
-        {update.isPending ? '저장 중...' : '시작하기'}
+        {update.isPending ? '저장 중…' : '시작하기'}
       </button>
     </div>
   );

@@ -19,7 +19,7 @@ export async function POST(request: NextRequest) {
     if (authError || !user) {
       console.error('[2/5] 인증 실패:', authError);
       return NextResponse.json(
-        { error: '인증이 필요합니다.' },
+        { error: '다시 로그인해 주세요.' },
         { status: 401 }
       );
     }
@@ -50,7 +50,7 @@ export async function POST(request: NextRequest) {
     if (inviteError) {
       console.error('[4/5] RPC 초대 코드 생성 오류:', inviteError);
       return NextResponse.json(
-        { error: `초대 코드 생성 실패: ${inviteError.message}`, detail: inviteError },
+        { error: '초대 코드를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.', detail: inviteError.message },
         { status: 500 }
       );
     }
@@ -73,7 +73,7 @@ export async function POST(request: NextRequest) {
     if (coupleError) {
       console.error('[5/5] 커플 생성 오류:', coupleError);
       return NextResponse.json(
-        { error: `커플 생성 실패: ${coupleError.message}`, detail: coupleError },
+        { error: '초대 코드를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.', detail: coupleError.message },
         { status: 500 }
       );
     }
@@ -88,7 +88,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error('[ERROR] 초대 코드 생성 중 예외 발생:', error);
     return NextResponse.json(
-      { error: '서버 오류가 발생했습니다.', detail: String(error) },
+      { error: '잠시 뒤 다시 시도해 주세요.', detail: String(error) },
       { status: 500 }
     );
   }

@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) {
       return NextResponse.json(
-        { error: '인증이 필요합니다.' },
+        { error: '다시 로그인해 주세요.' },
         { status: 401 }
       );
     }
@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
 
     if (!year || !month || month < 1 || month > 12) {
       return NextResponse.json(
-        { error: '올바른 연도와 월을 입력해주세요.' },
+        { error: '연도와 달을 다시 확인해 주세요.' },
         { status: 400 }
       );
     }
@@ -45,7 +45,7 @@ export async function GET(request: NextRequest) {
 
     if (coupleError || !coupleData) {
       return NextResponse.json(
-        { error: '커플 연결이 필요합니다.' },
+        { error: '배우자와 먼저 연결해 주세요.' },
         { status: 403 }
       );
     }
@@ -80,7 +80,7 @@ export async function GET(request: NextRequest) {
     if (recordsError) {
       console.error('[GET] 재무 기록 조회 오류:', recordsError);
       return NextResponse.json(
-        { error: '데이터 조회에 실패했습니다.' },
+        { error: '불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.' },
         { status: 500 }
       );
     }
@@ -139,7 +139,7 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     console.error('재무 기록 조회 오류:', error);
     return NextResponse.json(
-      { error: '서버 오류가 발생했습니다.' },
+      { error: '잠시 뒤 다시 시도해 주세요.' },
       { status: 500 }
     );
   }
@@ -156,13 +156,13 @@ export async function PUT(request: NextRequest) {
     const supabase = await createClientFromRequest(request);
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) {
-      return NextResponse.json({ error: '인증이 필요합니다.' }, { status: 401 });
+      return NextResponse.json({ error: '다시 로그인해 주세요.' }, { status: 401 });
     }
 
     const body = await request.json();
     const { year, month } = body as { year: number; month: number };
     if (!year || !month || month < 1 || month > 12) {
-      return NextResponse.json({ error: '올바른 연도와 월을 입력해주세요.' }, { status: 400 });
+      return NextResponse.json({ error: '연도와 달을 다시 확인해 주세요.' }, { status: 400 });
     }
 
     const { data: record, error: findError } = await supabase
@@ -173,7 +173,7 @@ export async function PUT(request: NextRequest) {
       .eq('month', month)
       .single();
     if (findError || !record) {
-      return NextResponse.json({ error: '수정할 데이터가 없습니다.' }, { status: 404 });
+      return NextResponse.json({ error: '고친 내용이 없어요.' }, { status: 404 });
     }
 
     const toAmount = (v: unknown) => Math.max(0, Math.round(Number(v) || 0));
@@ -220,12 +220,12 @@ export async function PUT(request: NextRequest) {
       .update({ data, updated_at: new Date().toISOString() })
       .eq('id', record.id);
     if (updateError) {
-      return NextResponse.json({ error: '저장에 실패했습니다.', details: updateError.message }, { status: 500 });
+      return NextResponse.json({ error: '저장하지 못했어요. 다시 시도해 주세요.', details: updateError.message }, { status: 500 });
     }
 
     return NextResponse.json({ success: true, data });
   } catch (error) {
     console.error('재무 데이터 수정 오류:', error);
-    return NextResponse.json({ error: '서버 오류가 발생했습니다.' }, { status: 500 });
+    return NextResponse.json({ error: '잠시 뒤 다시 시도해 주세요.' }, { status: 500 });
   }
 }

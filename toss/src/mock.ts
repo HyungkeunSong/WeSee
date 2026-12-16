@@ -114,7 +114,7 @@ export function installMock(mode: string) {
       case '/api/financial-records/available-months':
         return json({ availableMonths: state.connected ? [...uploadedKeys].reverse() : [] });
       case '/api/financial-records': {
-        if (!state.connected) return json({ error: '커플 연결이 필요합니다.' }, 403);
+        if (!state.connected) return json({ error: '배우자와 먼저 연결해 주세요.' }, 403);
         const y = Number(url.searchParams.get('year')), m = Number(url.searchParams.get('month'));
         const byUser = records[key(y, m)] ?? {};
         return json({
@@ -126,7 +126,7 @@ export function installMock(mode: string) {
         });
       }
       case '/api/financial-records/trend': {
-        if (!state.connected) return json({ error: '커플 연결이 필요합니다.' }, 403);
+        if (!state.connected) return json({ error: '배우자와 먼저 연결해 주세요.' }, 403);
         const to = url.searchParams.get('to') ?? thisKey;
         const n = Number(url.searchParams.get('months')) || 12;
         const firstMonth = uploadedKeys[0] ?? null;

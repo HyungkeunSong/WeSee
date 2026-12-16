@@ -1,6 +1,7 @@
 'use client';
 
-import { ChevronLeft, Code, Mail, ExternalLink } from 'lucide-react';
+import { useState } from 'react';
+import { ChevronLeft, ChevronRight, Code, Mail, ExternalLink } from 'lucide-react';
 import { AppLogo } from '@/components/icons/app-logo';
 import Link from 'next/link';
 import { CURRENT, MAJOR_RELEASES, formatReleaseDate } from '@/lib/version';
@@ -34,7 +35,7 @@ export default function AppInfoPage() {
             <AppLogo size={80} className="mx-auto mb-4" />
             <h2 className="text-2xl font-bold text-gray-900 mb-2">같이봄</h2>
             <p className="text-gray-600 mb-1">WeSee</p>
-            <p className="text-sm text-gray-500">부부 자산 공유 앱</p>
+            <p className="text-sm text-gray-500">둘이 쓰고 번 돈, 같이 봐요</p>
           </div>
 
           {/* 버전 정보 */}
@@ -81,54 +82,20 @@ export default function AppInfoPage() {
           <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
             <h3 className="font-semibold text-gray-900 mb-3">앱 소개</h3>
             <p className="text-gray-600 leading-relaxed text-sm">
-              <strong>같이봄(WeSee)</strong>은 개인의 자동화된 자산관리 데이터를 부부 단위로 자연스럽게 공유하고, 
-              대화 가능한 월간 재무 요약으로 바꿔주는 앱입니다.
+              둘이 쓰고 번 돈을 캡처 두 장으로 한 캘린더에 모아 봐요.
             </p>
-            <div className="mt-4 space-y-2">
-              <div className="flex items-start gap-2">
-                <span className="text-blue-600 mt-0.5">•</span>
-                <p className="text-sm text-gray-600">토스 화면 캡처로 간편한 데이터 입력</p>
-              </div>
-              <div className="flex items-start gap-2">
-                <span className="text-blue-600 mt-0.5">•</span>
-                <p className="text-sm text-gray-600">AI 기반 자동 데이터 인식</p>
-              </div>
-              <div className="flex items-start gap-2">
-                <span className="text-blue-600 mt-0.5">•</span>
-                <p className="text-sm text-gray-600">부부 합산 월간 재무 뷰</p>
-              </div>
-              <div className="flex items-start gap-2">
-                <span className="text-blue-600 mt-0.5">•</span>
-                <p className="text-sm text-gray-600">카테고리별 소비 분석</p>
-              </div>
-            </div>
+            <ul className="mt-4 space-y-2">
+              {['캡처만 올리면 숫자는 AI가 읽어요', '둘의 수입·지출이 한 캘린더에 합쳐져요', '어디에 많이 썼는지 카테고리로 봐요'].map((t) => (
+                <li key={t} className="flex items-start gap-2 text-sm text-gray-600">
+                  <span className="text-blue-600 mt-0.5">•</span>
+                  {t}
+                </li>
+              ))}
+            </ul>
           </div>
 
-          {/* 기술 스택 */}
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-            <div className="px-5 py-4 border-b border-gray-100 flex items-center gap-2">
-              <Code size={20} className="text-gray-600" />
-              <h3 className="font-semibold text-gray-900">기술 스택</h3>
-            </div>
-            <div className="divide-y divide-gray-100">
-              <div className="px-5 py-3">
-                <p className="text-sm font-medium text-gray-700 mb-1">Frontend</p>
-                <p className="text-sm text-gray-600">Next.js 16, React 19, TailwindCSS</p>
-              </div>
-              <div className="px-5 py-3">
-                <p className="text-sm font-medium text-gray-700 mb-1">Backend</p>
-                <p className="text-sm text-gray-600">Supabase (PostgreSQL, Auth, Storage)</p>
-              </div>
-              <div className="px-5 py-3">
-                <p className="text-sm font-medium text-gray-700 mb-1">AI/ML</p>
-                <p className="text-sm text-gray-600">OpenAI GPT-5.2 Vision API</p>
-              </div>
-              <div className="px-5 py-3">
-                <p className="text-sm font-medium text-gray-700 mb-1">Deployment</p>
-                <p className="text-sm text-gray-600">Vercel</p>
-              </div>
-            </div>
-          </div>
+          {/* 만든 방법: 사용자에게 덜 중요한 정보라 한 단계 안쪽에 둠 */}
+          <TechInfo />
 
           {/* 문의하기 */}
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
@@ -141,7 +108,7 @@ export default function AppInfoPage() {
                 href="mailto:support@wesee.app"
                 className="flex items-center justify-between py-2 text-gray-600 hover:text-blue-600 transition-colors"
               >
-                <span>이메일 문의</span>
+                <span>메일 보내기</span>
                 <ExternalLink size={16} />
               </a>
             </div>
@@ -158,6 +125,41 @@ export default function AppInfoPage() {
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+const TECH = [
+  { label: '화면', value: 'Next.js 16, React 19, TailwindCSS' },
+  { label: '서버·저장', value: 'Supabase (PostgreSQL, Auth, Storage)' },
+  { label: '숫자 읽기', value: 'OpenAI GPT-5.2 Vision API' },
+  { label: '배포', value: 'Vercel' },
+];
+
+function TechInfo() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className="w-full px-5 py-4 flex items-center gap-2 outline-none active:bg-gray-50"
+      >
+        <Code size={20} className="text-gray-600" />
+        <span className="flex-1 text-left font-semibold text-gray-900">만든 방법</span>
+        <ChevronRight size={18} className={`text-gray-400 transition-transform ${open ? 'rotate-90' : ''}`} />
+      </button>
+      {open && (
+        <div className="divide-y divide-gray-100 border-t border-gray-100">
+          {TECH.map((t) => (
+            <div key={t.label} className="px-5 py-3">
+              <p className="text-sm font-medium text-gray-700 mb-1">{t.label}</p>
+              <p className="text-sm text-gray-600">{t.value}</p>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

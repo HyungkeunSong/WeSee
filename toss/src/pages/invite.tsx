@@ -81,7 +81,7 @@ export default function TossInvitePage() {
             disabled={code.length !== 6 || status !== 'ready'}
             className="w-full rounded-2xl bg-[#3182F6] py-4 font-semibold text-white disabled:bg-gray-200 disabled:text-gray-400"
           >
-            {status === 'joining' ? '연결 중...' : '연결하기'}
+            {status === 'joining' ? '연결 중…' : '연결하기'}
           </button>
           <button onClick={() => navigate('/', { replace: true })} className="w-full py-3 text-sm text-gray-500">
             나중에 할게요

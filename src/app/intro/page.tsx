@@ -8,11 +8,11 @@ import { StickyStartButton } from '@/components/intro/sticky-start-button';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://wesee-nu.vercel.app'),
-  title: '같이봄 — 둘이 쓴 돈, 한눈에',
-  description: '커플 연결하고 토스 소비 캘린더·카테고리별 소비 화면만 올리면, 부부 가계부를 한눈에 볼 수 있어요.',
+  title: '같이봄 — 둘이 쓰고 번 돈, 한눈에',
+  description: '배우자와 연결하고 토스 소비 캘린더·카테고리별 소비 화면만 올리면, 부부 가계부를 한눈에 볼 수 있어요.',
   openGraph: {
-    title: '같이봄 — 둘이 쓴 돈, 한눈에',
-    description: '커플 연결하고 캡처 두 장만 올리면 부부 가계부 완성. 수동 입력도, 계좌 연결도 없어요.',
+    title: '같이봄 — 둘이 쓰고 번 돈, 한눈에',
+    description: '배우자와 연결하고 캡처 두 장만 올리면 부부 가계부가 생겨요. 직접 입력도, 계좌 연결도 없어요.',
     type: 'website',
     url: '/intro',
     siteName: '같이봄',
@@ -26,7 +26,7 @@ const STEPS = [
   {
     icon: Heart,
     color: 'bg-[#FFF0F5] text-[#FF6B9D]',
-    title: '커플 연결',
+    title: '배우자와 연결',
     body: '초대 코드 하나로 배우자와 연결해요.',
   },
   {
@@ -39,12 +39,12 @@ const STEPS = [
     icon: CalendarHeart,
     color: 'bg-purple-50 text-purple-500',
     title: '우리 집 가계부를 한눈에',
-    body: '둘의 소비가 하나의 캘린더와 카테고리로 합쳐져요. "이날 뭐 했지?" 같이 이야기해요.',
+    body: '둘의 수입·지출이 한 캘린더와 카테고리로 합쳐져요. "이날 뭐 했지?" 같이 이야기해요.',
   },
 ];
 
 const POINTS = [
-  { icon: Hand, title: '수동 입력 없음', body: '한 달에 캡처 두 장이면 끝' },
+  { icon: Hand, title: '직접 입력 없음', body: '한 달에 캡처 두 장이면 끝' },
   { icon: Link2Off, title: '계좌 연결 없음', body: '비밀번호·인증서를 받지 않아요' },
   { icon: ShieldCheck, title: '캡처는 바로 삭제', body: '숫자만 읽고 이미지는 보관하지 않아요' },
 ];
@@ -59,12 +59,12 @@ export default function IntroPage() {
             같이봄
           </p>
           <h1 className="mt-4 text-[28px] font-bold leading-snug text-gray-900">
-            둘이 쓴 돈,
+            둘이 쓰고 번 돈,
             <br />
             캡처 두 장으로 같이 봐요
           </h1>
           <p className="mt-3 text-[15px] leading-relaxed text-gray-600">
-            커플 연결하고 토스 소비 캘린더·카테고리별 소비 화면을 올리면
+            배우자와 연결하고 토스 소비 캘린더·카테고리별 소비 화면을 올리면
             <br className="hidden sm:block" /> 부부 가계부를 한눈에 볼 수 있어요.
           </p>
           <Link href="/login" className="mt-3 inline-block py-1 text-sm text-gray-500 underline-offset-2 active:underline">

@@ -13,7 +13,7 @@ export const COUPLE_STATUS_KEY = ['couple-status'] as const;
 async function fetchCoupleStatus(): Promise<CoupleStatus | null> {
   const res = await apiFetch('/api/couple/status');
   if (res.status === 401) return null;
-  if (!res.ok) throw new Error('커플 상태를 불러오지 못했어요.');
+  if (!res.ok) throw new Error('연결 정보를 불러오지 못했어요.');
   return res.json();
 }
 

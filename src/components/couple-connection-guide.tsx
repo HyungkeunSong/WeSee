@@ -40,10 +40,10 @@ export function CoupleConnectionGuide() {
         <div className="text-center mb-6">
           <div className="text-5xl mb-3">💑</div>
           <h2 className="text-2xl font-bold text-gray-900 mb-2">
-            커플 연결 방법
+            배우자와 연결하는 법
           </h2>
           <p className="text-sm text-gray-600">
-            같이봄에서 함께 재무를 관리하려면 커플 연결이 필요해요
+            연결하면 두 사람의 수입·지출이 한 캘린더에 합쳐져요
           </p>
         </div>
 
@@ -55,10 +55,10 @@ export function CoupleConnectionGuide() {
             </div>
             <div>
               <h3 className="font-semibold text-gray-900 mb-1">
-                초대 코드 생성
+                코드 만들기
               </h3>
               <p className="text-sm text-gray-600">
-                한 명이 "초대하기" 탭에서 코드를 생성하세요
+                한 명이 ‘내가 초대하기’에서 코드를 만들어요
               </p>
             </div>
           </div>
@@ -69,10 +69,10 @@ export function CoupleConnectionGuide() {
             </div>
             <div>
               <h3 className="font-semibold text-gray-900 mb-1">
-                코드 공유하기
+                코드 보내기
               </h3>
               <p className="text-sm text-gray-600">
-                카카오톡이나 문자로 배우자에게 코드를 전송하세요
+                카카오톡이나 문자로 배우자에게 보내요
               </p>
             </div>
           </div>
@@ -86,7 +86,7 @@ export function CoupleConnectionGuide() {
                 코드 입력하기
               </h3>
               <p className="text-sm text-gray-600">
-                받은 사람은 "초대받기" 탭에서 코드를 입력하세요
+                받은 사람은 ‘받은 코드 입력’에 넣어요
               </p>
             </div>
           </div>
@@ -97,12 +97,9 @@ export function CoupleConnectionGuide() {
           onClick={handleClose}
           className="w-full py-3 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white rounded-xl font-semibold transition-all"
         >
-          알겠어요!
+          확인
         </button>
 
-        <p className="text-xs text-center text-gray-500 mt-3">
-          이 메시지는 다시 표시되지 않습니다
-        </p>
       </div>
     </div>
   );

@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
     const supabase = await createClientFromRequest(request);
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) {
-      return NextResponse.json({ error: '인증이 필요합니다.' }, { status: 401 });
+      return NextResponse.json({ error: '다시 로그인해 주세요.' }, { status: 401 });
     }
 
     const params = request.nextUrl.searchParams;
@@ -33,7 +33,7 @@ export async function GET(request: NextRequest) {
       .eq('status', 'connected')
       .single();
     if (coupleError || !couple) {
-      return NextResponse.json({ error: '커플 연결이 필요합니다.' }, { status: 403 });
+      return NextResponse.json({ error: '배우자와 먼저 연결해 주세요.' }, { status: 403 });
     }
 
     // 처음 올린 달
@@ -93,6 +93,6 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(body);
   } catch (error) {
     console.error('월별 추이 조회 오류:', error);
-    return NextResponse.json({ error: '서버 오류가 발생했습니다.' }, { status: 500 });
+    return NextResponse.json({ error: '잠시 뒤 다시 시도해 주세요.' }, { status: 500 });
   }
 }
