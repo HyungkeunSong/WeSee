@@ -25,21 +25,23 @@ export interface PickedImage {
 
 export type UploadPhase =
   | { kind: 'idle' }
-  | { kind: 'processing'; step: number; year: number; month: number }
-  | { kind: 'monthMismatch'; readMonth: number; message: string }
+  | { kind: 'processing'; step: number }
+  /** 캡처에서 달을 못 읽음 → 사용자가 고름 */
+  | { kind: 'pickMonth'; message: string }
+  /** 그 달에 이미 올린 기록이 있음 → 바꿀지 물음 (읽은 결과를 들고 있음) */
+  | { kind: 'confirmOverwrite'; year: number; month: number; data: FinancialData }
   | { kind: 'review'; year: number; month: number; data: FinancialData }
   | { kind: 'done'; year: number; month: number; message: string }
   | { kind: 'error'; message: string };
 
 export interface UploadState {
   images: PickedImage[];
-  selectedMonth: Date | null; // null이면 페이지가 기본값(저장된 월/오늘)을 정함
   phase: UploadPhase;
 }
 
-let state: UploadState = { images: [], selectedMonth: null, phase: { kind: 'idle' } };
+let state: UploadState = { images: [], phase: { kind: 'idle' } };
 const listeners = new Set<() => void>();
-// 업로드가 끝난 캡처 경로 — 월만 바꿔 재시도할 때 다시 올리지 않음
+// 업로드가 끝난 캡처 경로 — 달을 골라 다시 요청할 때 다시 올리지 않음
 let uploadedPaths: string[] | null = null;
 
 function setState(patch: Partial<UploadState>) {
@@ -52,7 +54,7 @@ const subscribe = (l: () => void) => {
   return () => listeners.delete(l);
 };
 const getSnapshot = () => state;
-const EMPTY: UploadState = { images: [], selectedMonth: null, phase: { kind: 'idle' } };
+const EMPTY: UploadState = { images: [], phase: { kind: 'idle' } };
 
 export function useUploadStore(): UploadState {
   return useSyncExternalStore(subscribe, getSnapshot, () => EMPTY);
@@ -91,7 +93,7 @@ async function withRetry<T>(fn: () => Promise<T>, attempts = 3): Promise<T> {
   throw lastError;
 }
 
-/** 서버가 분석 결과를 저장했는지 updated_at 변화로 확인 (화면이 보이는 동안 최대 90초) */
+/** 서버가 분석 결과를 저장했는지 가장 최근 updated_at 변화로 확인 (화면이 보이는 동안 최대 90초) */
 async function waitForSave(getUpdatedAt: () => Promise<string | null>, prevUpdatedAt: string | null) {
   let waited = 0;
   while (waited < 90_000) {
@@ -107,13 +109,29 @@ async function waitForSave(getUpdatedAt: () => Promise<string | null>, prevUpdat
   return false;
 }
 
+/** 저장이 끝난 뒤: 토스 합계와 다르면 확인 화면, 같으면 완료 */
+function showSaved({ year, month, data }: { year: number; month: number; data: FinancialData }) {
+  localStorage.setItem('currentMonth', `${year}-${month}`);
+  if (data.check?.totalMatched !== true) {
+    setState({ phase: { kind: 'review', year, month, data } });
+    return;
+  }
+  const total = data.check?.tossTotalShown;
+  setState({
+    phase: {
+      kind: 'done',
+      year,
+      month,
+      message: total != null
+        ? `${month}월 캡처로 저장했어요 · 토스 합계 ${new Intl.NumberFormat('ko-KR').format(total)}원과 같아요`
+        : `${month}월 캡처로 저장했어요`,
+    },
+  });
+}
+
 /* ---------- 액션 ---------- */
 
 export const uploadActions = {
-  setSelectedMonth(month: Date) {
-    setState({ selectedMonth: month });
-  },
-
   addImages(files: File[]) {
     uploadedPaths = null;
     const room = MAX_IMAGES - state.images.length;
@@ -150,12 +168,13 @@ export const uploadActions = {
     setState({ phase: { kind: 'idle' } });
   },
 
-  async start(targetMonth: Date) {
+  /**
+   * 캡처를 올려 읽고 저장한다. 저장할 달은 서버가 캡처에서 읽은 달로 정한다.
+   * picked: 달을 못 읽었을 때 사용자가 고른 달
+   */
+  async start(picked?: { year: number; month: number }) {
     if (state.phase.kind === 'processing') return;
-
-    const year = targetMonth.getFullYear();
-    const month = targetMonth.getMonth() + 1;
-    const step = (n: number) => setState({ phase: { kind: 'processing', step: n, year, month } });
+    const step = (n: number) => setState({ phase: { kind: 'processing', step: n } });
     step(1);
 
     try {
@@ -166,18 +185,22 @@ export const uploadActions = {
         return;
       }
 
-      const getRecord = async () => {
+      // 응답을 못 받았을 때(앱 백그라운드 등) 서버가 저장했는지 보려고, 가장 최근에 저장된 기록을 기준으로 삼는다
+      const getLatest = async () => {
         const { data } = await supabase
           .from('financial_records')
-          .select('updated_at, data')
+          .select('updated_at, year, month, data')
           .eq('user_id', user.id)
-          .eq('year', year)
-          .eq('month', month)
+          .order('updated_at', { ascending: false })
+          .limit(1)
           .maybeSingle();
-        return data as { updated_at: string; data: FinancialData } | null;
+        return data as { updated_at: string; year: number; month: number; data: FinancialData } | null;
       };
-      const getUpdatedAt = async () => (await getRecord())?.updated_at ?? null;
+      const getUpdatedAt = async () => (await getLatest())?.updated_at ?? null;
       const prevUpdatedAt = await getUpdatedAt();
+
+      const now = new Date();
+      const ref = { year: now.getFullYear(), month: now.getMonth() + 1 };
 
       // 1단계: 비공개 Storage로 직접, 동시에 업로드. 끊기면 화면 복귀 후 자동 재시도
       let paths = uploadedPaths;
@@ -186,7 +209,7 @@ export const uploadActions = {
         try {
           paths = await Promise.all(
             state.images.map(async (img, i) => {
-              const path = `${user.id}/${year}/${month}/${batch}_${i}.jpg`;
+              const path = `${user.id}/${ref.year}/${ref.month}/${batch}_${i}.jpg`;
               await withRetry(async () => {
                 const { error } = await supabase.storage
                   .from('financial-images')
@@ -211,25 +234,30 @@ export const uploadActions = {
         res = await apiFetch('/api/process-images', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ paths, year, month }),
+          body: JSON.stringify({ paths, ref, ...(picked ?? {}) }),
         });
       } catch {
         res = null; // 백그라운드 전환 등으로 응답을 못 받음
       }
 
-      let saved: FinancialData | null = null;
+      let saved: { year: number; month: number; data: FinancialData } | null = null;
       if (res?.ok) {
-        saved = (await res.json()).data as FinancialData;
+        const body = await res.json();
+        saved = { year: body.year, month: body.month, data: body.data as FinancialData };
       } else if (res && res.status < 500) {
         const body = await res.json().catch(() => ({}));
-        if (body.code === 'MONTH_MISMATCH') {
-          setState({ phase: { kind: 'monthMismatch', readMonth: body.readMonth, message: body.error } });
+        if (body.code === 'MONTH_UNKNOWN') {
+          setState({ phase: { kind: 'pickMonth', message: body.error } });
           return;
         }
         uploadedPaths = null; // 서버가 캡처를 지웠으므로 다음엔 다시 업로드
+        if (body.code === 'ALREADY_EXISTS') {
+          setState({ phase: { kind: 'confirmOverwrite', year: body.year, month: body.month, data: body.data } });
+          return;
+        }
         throw new Error(body.error || '캡처를 읽지 못했어요. 다시 올려 주세요.');
       } else {
-        let message = '분석 결과를 확인하지 못했어요. 다시 시도해 주세요.';
+        let message = '읽은 결과를 확인하지 못했어요. 다시 시도해 주세요.';
         if (res) {
           const body = await res.json().catch(() => ({}));
           message = body.error || message;
@@ -237,31 +265,35 @@ export const uploadActions = {
         step(3);
         const ok = res ? (await getUpdatedAt()) !== prevUpdatedAt : await waitForSave(getUpdatedAt, prevUpdatedAt);
         if (!ok) throw new Error(message);
-        saved = (await getRecord())?.data ?? null;
+        const latest = await getLatest();
+        saved = latest ? { year: latest.year, month: latest.month, data: latest.data } : null;
       }
 
       uploadedPaths = null;
-      localStorage.setItem('currentMonth', `${year}-${month}`);
-
-      if (saved && saved.check?.totalMatched !== true) {
-        setState({ selectedMonth: targetMonth, phase: { kind: 'review', year, month, data: saved } });
-      } else {
-        const total = saved?.check?.tossTotalShown;
-        setState({
-          selectedMonth: targetMonth,
-          phase: {
-            kind: 'done',
-            year,
-            month,
-            message: total != null
-              ? `${month}월을 저장했어요 · 토스 합계 ${new Intl.NumberFormat('ko-KR').format(total)}원과 같아요`
-              : `${month}월을 저장했어요`,
-          },
-        });
-      }
+      if (saved) showSaved(saved);
+      else throw new Error('읽은 결과를 확인하지 못했어요. 다시 시도해 주세요.');
     } catch (err) {
       console.error('업로드 처리 오류:', err);
       setState({ phase: { kind: 'error', message: err instanceof Error ? err.message : '잠시 뒤 다시 시도해 주세요.' } });
+    }
+  },
+
+  /** 이미 올린 달을 새로 읽은 결과로 바꿈 */
+  async confirmOverwrite() {
+    const phase = state.phase;
+    if (phase.kind !== 'confirmOverwrite') return;
+    setState({ phase: { kind: 'processing', step: 3 } });
+    try {
+      const res = await apiFetch('/api/process-images', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ confirm: { year: phase.year, month: phase.month, data: phase.data } }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error || '저장하지 못했어요. 다시 시도해 주세요.');
+      showSaved({ year: body.year, month: body.month, data: body.data as FinancialData });
+    } catch (err) {
+      setState({ phase: { kind: 'error', message: err instanceof Error ? err.message : '저장하지 못했어요. 다시 시도해 주세요.' } });
     }
   },
 };

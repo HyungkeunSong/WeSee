@@ -2,6 +2,16 @@
 export type Release = { version: string; date: string; title: string | null; notes: string[] };
 export const RELEASES: Release[] = [
   {
+    "version": "2.4.0",
+    "date": "2026-12-16",
+    "title": null,
+    "notes": [
+      "캡처를 올릴 때 달을 고르지 않아도 돼요. 캡처에 적힌 달로 알아서 저장해요",
+      "이미 올린 달이면 바꿀지 먼저 물어봐요",
+      "캡처에서 달을 못 읽으면 그때만 달을 골라 달라고 해요"
+    ]
+  },
+  {
     "version": "2.3.1",
     "date": "2026-12-16",
     "title": null,

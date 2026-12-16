@@ -525,15 +525,6 @@ function UploadScreen({
       </div>
       <div className="flex-1 space-y-4 overflow-hidden bg-gray-50 p-4">
         <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
-          <div className="flex items-center justify-between rounded-xl border-2 border-gray-200 px-4 py-3">
-            <span className="font-semibold text-gray-900">
-              {DEMO_YEAR}년 {DEMO_MONTH}월
-            </span>
-            <ChevronDown size={20} className="text-gray-500" />
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
           <p className="font-semibold text-gray-900">토스 캡처</p>
           <p className="mt-1 text-sm leading-relaxed text-gray-500">소비 캘린더 화면과 카테고리별 소비 화면을 함께 올려 주세요.</p>
           <div className="mt-3 flex gap-3">

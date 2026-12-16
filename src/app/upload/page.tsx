@@ -1,8 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
-import { format, subMonths } from 'date-fns';
-import { ko } from 'date-fns/locale';
+import { useState, useEffect } from 'react';
 import { X, ChevronDown, Check, Loader2, ImagePlus } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import RecognitionReview from '@/components/recognition-review';
@@ -11,6 +9,7 @@ import { CaptureGuideVideoCard } from '@/components/capture-guide-video';
 import { MAX_IMAGES, uploadActions, useUploadStore, type PickedImage } from '@/lib/upload/upload-store';
 import { IS_TOSS, hardNavigate, platformHooks } from '@/lib/platform';
 import { CoupleConnectCard } from '@/components/couple-connect-card';
+import { PickMonth, ConfirmOverwrite } from '@/components/upload-month-steps';
 import { useCoupleStatus } from '@/hooks/useCoupleStatus';
 
 
@@ -142,14 +141,6 @@ function ProcessStep({ step, currentStep, label, isError }: ProcessStepProps) {
 
 
 
-/** 캡처에서 읽은 달 → 오늘 기준 가장 최근의 (연, 월) */
-function latestDateForMonth(month: number): Date {
-  const now = new Date();
-  const year = month > now.getMonth() + 1 ? now.getFullYear() - 1 : now.getFullYear();
-  return new Date(year, month - 1, 1);
-}
-
-
 /** 어떤 화면을 캡처하는지 예시 (숫자는 가짜) */
 function CaptureGuide({ defaultOpen }: { defaultOpen: boolean }) {
   const [open, setOpen] = useState(defaultOpen);
@@ -169,7 +160,7 @@ function CaptureGuide({ defaultOpen }: { defaultOpen: boolean }) {
           <ol className="mt-4 space-y-1.5 text-xs text-gray-600 leading-relaxed list-decimal pl-4">
             <li>토스에서 이번 달 소비 캘린더를 열고, 월 합계와 날짜 칸이 다 보이게 캡처해요</li>
             <li>같은 화면의 <b>분석</b>에서 카테고리별 금액 목록을 캡처해요. 길면 여러 장으로 나눠도 돼요</li>
-            <li>위에서 고른 달이 캡처한 달과 같은지 봐 주세요</li>
+            <li>몇 월인지는 캡처를 보고 알아서 맞춰요. 이미 올린 달이면 바꿀지 먼저 물어봐요</li>
           </ol>
           <p className="mt-2 text-[11px] text-gray-400">예시 화면의 숫자는 모두 가짜예요.</p>
         </div>
@@ -179,34 +170,8 @@ function CaptureGuide({ defaultOpen }: { defaultOpen: boolean }) {
 }
 
 export default function UploadPage() {
-  const today = new Date();
   const queryClient = useQueryClient();
-  const { images, selectedMonth: storedMonth, phase } = useUploadStore();
-
-  // 기본 월: 저장된 월(localStorage) → 오늘. 초기값은 today로 (SSR/CSR 일치)
-  const [defaultMonth, setDefaultMonth] = useState<Date>(today);
-  const selectedMonth = storedMonth ?? defaultMonth;
-  const [showMonthPicker, setShowMonthPicker] = useState(false);
-  const monthPickerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const savedMonth = localStorage.getItem('currentMonth');
-    if (savedMonth) {
-      const [year, month] = savedMonth.split('-').map(Number);
-      setDefaultMonth(new Date(year, month - 1, 1));
-    }
-  }, []);
-
-  // 월 선택 드롭다운 외부 클릭 감지
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (monthPickerRef.current && !monthPickerRef.current.contains(event.target as Node)) {
-        setShowMonthPicker(false);
-      }
-    };
-    if (showMonthPicker) document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [showMonthPicker]);
+  const { images, phase } = useUploadStore();
 
   const goHome = async () => {
     uploadActions.finish();
@@ -222,14 +187,10 @@ export default function UploadPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase.kind]);
 
-  // 지난 24개월
-  const availableMonths = Array.from({ length: 24 }, (_, i) => subMonths(today, i));
-
   // 서버는 연결된 커플만 저장한다. 연결 전이면 캡처를 고르기 전에 알려 준다
   const { data: couple } = useCoupleStatus();
   const needsCouple = couple?.connected === false;
 
-  const busy = phase.kind === 'processing';
   const canProcess = !needsCouple && images.length >= 2 && images.every((img) => img.compressed) && phase.kind === 'idle';
   const processStep = phase.kind === 'processing' ? phase.step : 0;
 
@@ -254,48 +215,6 @@ export default function UploadPage() {
               {/* 연결되면 스스로 숨는다. 조건부로 감싸면 연결 완료 시트가 바로 사라짐 */}
               <CoupleConnectCard reason="upload" />
 
-              {/* 월 선택 */}
-              <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
-                <div ref={monthPickerRef} className="relative">
-                  <button
-                    disabled={busy}
-                    onClick={() => setShowMonthPicker(!showMonthPicker)}
-                    className={`w-full flex items-center justify-between px-4 py-3 bg-white border-2 border-gray-200 hover:border-gray-300 transition-colors ${
-                      showMonthPicker ? 'rounded-t-xl' : 'rounded-xl'
-                    }`}
-                  >
-                    <span className="font-semibold text-gray-900">
-                      {format(selectedMonth, 'yyyy년 M월', { locale: ko })}
-                    </span>
-                    <ChevronDown
-                      className={`text-gray-500 transition-transform ${showMonthPicker ? 'rotate-180' : ''}`}
-                      size={20}
-                    />
-                  </button>
-
-                  {showMonthPicker && (
-                    <div className="absolute left-0 right-0 top-[calc(100%-2px)] bg-white border-2 border-t border-gray-200 rounded-b-xl shadow-lg max-h-60 overflow-y-auto z-50">
-                      {availableMonths.map((m) => (
-                        <button
-                          key={m.toISOString()}
-                          onClick={() => {
-                            uploadActions.setSelectedMonth(m);
-                            setShowMonthPicker(false);
-                          }}
-                          className={`w-full px-4 py-3 text-left hover:bg-gray-50 transition-colors ${
-                            format(m, 'yyyy-MM') === format(selectedMonth, 'yyyy-MM')
-                              ? 'bg-[#EBF4FF] text-[#3182F6] font-medium'
-                              : 'text-gray-700'
-                          }`}
-                        >
-                          {format(m, 'yyyy년 M월', { locale: ko })}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-
               <ImagePicker
                 images={images}
                 onAdd={uploadActions.addImages}
@@ -305,7 +224,7 @@ export default function UploadPage() {
 
               {(phase.kind === 'idle' || phase.kind === 'error') && (
                 <button
-                  onClick={() => uploadActions.start(selectedMonth)}
+                  onClick={() => uploadActions.start()}
                   disabled={!canProcess && phase.kind !== 'error'}
                   className={`w-full py-4 rounded-xl font-semibold text-lg transition-colors ${
                     canProcess || phase.kind === 'error'
@@ -334,25 +253,9 @@ export default function UploadPage() {
                 </div>
               )}
 
-              {phase.kind === 'monthMismatch' && (
-                <div className="bg-amber-50 border border-amber-100 rounded-2xl p-4">
-                  <p className="text-sm font-medium text-gray-900">{phase.message}</p>
-                  <div className="flex gap-2 mt-3">
-                    <button
-                      onClick={() => uploadActions.start(latestDateForMonth(phase.readMonth))}
-                      className="flex-1 py-3 rounded-xl bg-[#3182F6] text-white text-sm font-semibold"
-                    >
-                      {format(latestDateForMonth(phase.readMonth), 'yyyy년 M월', { locale: ko })}로 저장
-                    </button>
-                    <button
-                      onClick={uploadActions.backToIdle}
-                      className="flex-1 py-3 rounded-xl bg-white border border-gray-200 text-gray-700 text-sm font-semibold"
-                    >
-                      다시 고르기
-                    </button>
-                  </div>
-                </div>
-              )}
+              {phase.kind === 'pickMonth' && <PickMonth message={phase.message} />}
+
+              {phase.kind === 'confirmOverwrite' && <ConfirmOverwrite month={phase.month} />}
 
               {phase.kind === 'done' && (
                 <div className="bg-green-50 border border-green-100 rounded-2xl p-5 flex items-center justify-center gap-2">
@@ -369,7 +272,7 @@ export default function UploadPage() {
 
               {images.length > 0 && phase.kind === 'idle' && (
                 <div className="text-center text-xs text-gray-500 pb-4">
-                  이 달에 올린 캡처가 있으면 새로 올린 걸로 바뀌어요.
+                  몇 월 캡처인지는 캡처를 보고 알아서 맞춰요.
                 </div>
               )}
             </>
