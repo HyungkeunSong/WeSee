@@ -366,8 +366,8 @@ export default function AnalysisPage() {
           <div className="p-4 pt-0 space-y-3">
             {/* 총 지출 */}
             <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
-              <div className="flex items-center justify-between">
-                <div>
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
                   <p className="text-sm text-gray-500 mb-1">{namePrefix}이번 달 총 지출</p>
                   <div className="h-9 flex items-center">
                     {isLoading ? (
@@ -378,13 +378,16 @@ export default function AnalysisPage() {
                       </p>
                     )}
                   </div>
-                  {!isLoading && transferTotal > 0 && (
-                    <p className="text-xs text-gray-400 mt-1">
-                      이체·카드대금 등 {formatCurrency(transferTotal)} 포함 · 실제 소비 {formatCurrency(spendingTotal)}
-                    </p>
-                  )}
+                  {/* 프로필·달을 바꿔도 카드 높이가 흔들리지 않게 항상 한 줄을 차지한다 */}
+                  <p className="text-xs leading-4 h-4 text-gray-400 mt-1 truncate">
+                    {isLoading || hasNoData
+                      ? '\u00A0'
+                      : transferTotal > 0
+                        ? `실제 소비 ${formatCurrency(spendingTotal)} · 이체 등 ${formatCurrency(transferTotal)} 포함`
+                        : '이체·카드대금 없이 모두 실제 소비예요'}
+                  </p>
                 </div>
-                <div className={`w-12 h-12 rounded-full flex items-center justify-center ${hasNoData ? 'bg-gray-100' : 'bg-red-50'}`}>
+                <div className={`w-12 h-12 shrink-0 rounded-full flex items-center justify-center ${hasNoData ? 'bg-gray-100' : 'bg-red-50'}`}>
                   <TrendingDown className={hasNoData ? 'text-gray-300' : 'text-red-500'} size={24} />
                 </div>
               </div>
