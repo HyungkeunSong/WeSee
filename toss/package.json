@@ -1,7 +1,7 @@
 {
   "name": "wesee-toss",
   "private": true,
-  "version": "2.4.0",
+  "version": "2.4.1",
   "type": "module",
   "scripts": {
     "dev": "node ../scripts/version.mjs && vite --port 5173 --host",
