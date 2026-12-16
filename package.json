@@ -1,9 +1,11 @@
 {
   "name": "wesee",
-  "version": "0.1.0",
+  "version": "2.1.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/version.mjs",
     "dev": "next dev -H 0.0.0.0",
+    "prebuild": "node scripts/version.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",

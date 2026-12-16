@@ -1,11 +1,11 @@
 {
   "name": "wesee-toss",
   "private": true,
-  "version": "0.1.0",
+  "version": "2.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --port 5173 --host",
-    "build": "vite build && ait build",
+    "dev": "node ../scripts/version.mjs && vite --port 5173 --host",
+    "build": "node ../scripts/version.mjs && vite build && ait build",
     "preview": "vite preview"
   },
   "dependencies": {

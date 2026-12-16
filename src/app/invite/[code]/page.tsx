@@ -6,7 +6,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { Loader2, Check, X, AlertCircle, Lock } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import Link from 'next/link';
-import { CoupleIcon } from '@/components/icons/couple-icon';
+import { AppLogo } from '@/components/icons/app-logo';
 
 type InviteStatus = 'checking' | 'joining' | 'success' | 'error' | 'already_connected' | 'not_logged_in';
 
@@ -86,7 +86,7 @@ function InviteContent() {
       {/* 헤더 로고 */}
       <div className="pt-8 pb-4 text-center">
         <div className="inline-flex items-center justify-center gap-2">
-          <CoupleIcon size={32} />
+          <AppLogo size={30} />
           <span className="text-2xl font-bold bg-gradient-to-r from-[#FF6B9D] via-[#FFA07A] to-[#FFB6A3] bg-clip-text text-transparent">
             같이봄
           </span>

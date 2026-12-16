@@ -1,7 +1,9 @@
 'use client';
 
-import { ChevronLeft, Heart, Code, Mail, ExternalLink } from 'lucide-react';
+import { ChevronLeft, Code, Mail, ExternalLink } from 'lucide-react';
+import { AppLogo } from '@/components/icons/app-logo';
 import Link from 'next/link';
+import { CURRENT, MAJOR_RELEASES, formatReleaseDate } from '@/lib/version';
 
 export default function AppInfoPage() {
   return (
@@ -29,9 +31,7 @@ export default function AppInfoPage() {
         <div className="max-w-lg mx-auto px-5 py-6 space-y-6">
           {/* 앱 로고 및 이름 */}
           <div className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100 text-center">
-            <div className="w-20 h-20 bg-gradient-to-br from-blue-500 to-purple-600 rounded-3xl flex items-center justify-center mx-auto mb-4">
-              <Heart className="text-white" size={40} fill="white" />
-            </div>
+            <AppLogo size={80} className="mx-auto mb-4" />
             <h2 className="text-2xl font-bold text-gray-900 mb-2">같이봄</h2>
             <p className="text-gray-600 mb-1">WeSee</p>
             <p className="text-sm text-gray-500">부부 자산 공유 앱</p>
@@ -39,24 +39,43 @@ export default function AppInfoPage() {
 
           {/* 버전 정보 */}
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-            <div className="px-5 py-4 border-b border-gray-100">
-              <h3 className="font-semibold text-gray-900">버전 정보</h3>
-            </div>
-            <div className="divide-y divide-gray-100">
-              <div className="px-5 py-4 flex justify-between items-center">
-                <span className="text-gray-600">현재 버전</span>
-                <span className="font-semibold text-gray-900">1.0.0</span>
-              </div>
-              <div className="px-5 py-4 flex justify-between items-center">
-                <span className="text-gray-600">최신 버전</span>
-                <span className="font-semibold text-green-600">1.0.0</span>
-              </div>
-              <div className="px-5 py-4 flex justify-between items-center">
-                <span className="text-gray-600">빌드 번호</span>
-                <span className="font-mono text-sm text-gray-900">2026.01.12</span>
-              </div>
+            <div className="px-5 py-4 flex justify-between items-center">
+              <span className="text-gray-600">현재 버전</span>
+              <span className="font-semibold text-gray-900">
+                {CURRENT.version}
+                <span className="ml-2 text-sm font-normal text-gray-400">{formatReleaseDate(CURRENT.date)}</span>
+              </span>
             </div>
           </div>
+
+          {/* 업데이트 소식 (메이저 업데이트만) */}
+          {MAJOR_RELEASES.length > 0 && (
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+              <div className="px-5 py-4 border-b border-gray-100">
+                <h3 className="font-semibold text-gray-900">업데이트 소식</h3>
+              </div>
+              <div className="divide-y divide-gray-100">
+                {MAJOR_RELEASES.map((r) => (
+                  <div key={r.version} className="px-5 py-4">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <p className="font-semibold text-gray-900">{r.title ?? `${r.version} 업데이트`}</p>
+                      <span className="shrink-0 text-xs text-gray-400">
+                        {r.version} · {formatReleaseDate(r.date)}
+                      </span>
+                    </div>
+                    <ul className="mt-2 space-y-1.5">
+                      {r.notes.map((n) => (
+                        <li key={n} className="flex items-start gap-2 text-sm text-gray-600">
+                          <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-gray-400" />
+                          {n}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* 앱 소개 */}
           <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">

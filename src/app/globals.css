@@ -211,3 +211,13 @@ body {
   animation: fade-in-up 0.5s ease-out 0.4s forwards;
   opacity: 0;
 }
+
+/* 바텀 시트 올라오기 */
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+@keyframes sheet-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

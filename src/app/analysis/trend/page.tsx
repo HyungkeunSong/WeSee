@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ChevronLeft, Loader2, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Loader2, PieChart, X } from 'lucide-react';
 import { ProfileFilter, type FilterPerson } from '@/components/analysis/profile-filter';
 import { TrendChart, SLOTS, type ChartSlot } from '@/components/analysis/trend-chart';
 import { CategoryTrendList } from '@/components/analysis/category-trend-list';
@@ -311,9 +311,16 @@ export default function MonthlyTrendPage() {
         <button
           type="button"
           onClick={() => router.push(`/analysis?month=${sel.key}&who=${encodeURIComponent(effectiveWho)}`)}
-          className="w-full rounded-2xl border-0 bg-gray-900 py-4 text-base font-semibold text-white outline-none active:bg-gray-800"
+          className="flex w-full items-center gap-4 rounded-2xl border border-gray-100 bg-white px-5 py-4 shadow-sm outline-none active:bg-gray-50 [-webkit-tap-highlight-color:transparent]"
         >
-          {sel.month}월 자세히 보기
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#EBF4FF] text-[#3182F6]">
+            <PieChart size={20} />
+          </span>
+          <span className="flex-1 text-left">
+            <span className="block font-semibold text-gray-900">{sel.month}월 소비 자세히 보기</span>
+            {st === 'live' && <span className="block text-xs text-gray-500">{today}일까지 기록</span>}
+          </span>
+          <ChevronRight size={20} className="text-gray-400" />
         </button>
       )}
     </>,

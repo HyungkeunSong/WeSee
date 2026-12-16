@@ -2,10 +2,11 @@
 
 import { apiFetch } from '@/lib/api';
 import { goToLogin } from '@/lib/platform';
-import { useState, useEffect, useRef } from 'react';
-import { format, subMonths } from 'date-fns';
+import { useState, useEffect } from 'react';
+import { format } from 'date-fns';
 import { ko } from 'date-fns/locale';
-import { TrendingUp, TrendingDown, ChevronDown, ChevronRight, Loader2, X, Upload } from 'lucide-react';
+import { TrendingUp, TrendingDown, ChevronDown, ChevronLeft, ChevronRight, Loader2, X, Upload } from 'lucide-react';
+import { MonthPickerSheet } from '@/components/analysis/month-picker-sheet';
 import { useRouter } from 'next/navigation';
 import { isTransferCategory } from '@/lib/financial/categories';
 import { ProfileFilter, type FilterPerson } from '@/components/analysis/profile-filter';
@@ -83,7 +84,6 @@ export default function AnalysisPage() {
   const [showMonthPicker, setShowMonthPicker] = useState(false);
   const [availableMonths, setAvailableMonths] = useState<Set<string>>(new Set());
   const [showBanner, setShowBanner] = useState(true);
-  const monthPickerRef = useRef<HTMLDivElement>(null);
   const [who, setWho] = useState<string>('both');
 
   const { data: couple } = useCoupleStatus();
@@ -187,21 +187,16 @@ export default function AnalysisPage() {
     }
   }, []);
 
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (monthPickerRef.current && !monthPickerRef.current.contains(event.target as Node)) {
-        setShowMonthPicker(false);
-      }
-    };
-    if (showMonthPicker) {
-      document.addEventListener('mousedown', handleClickOutside);
-    }
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, [showMonthPicker]);
-
-  const monthsList = Array.from({ length: 24 }, (_, i) => subMonths(today, i));
+  // 올린 달끼리 건너뛰기: 화살표는 데이터 있는 이전·다음 달로
+  const curKey = format(currentDate, 'yyyy-MM');
+  const sortedMonths = [...availableMonths].sort();
+  const prevKey = [...sortedMonths].reverse().find((k) => k < curKey) ?? null;
+  const nextKey = sortedMonths.find((k) => k > curKey) ?? null;
+  const goToKey = (key: string | null) => {
+    if (!key) return;
+    const [y, m] = key.split('-').map(Number);
+    handleMonthChange(new Date(y, m - 1, 1));
+  };
 
   const handleMonthChange = (month: Date) => {
     const monthKey = format(month, 'yyyy-MM');
@@ -219,10 +214,6 @@ export default function AnalysisPage() {
     loadFinancialData(month);
   };
   
-  const hasData = (month: Date) => {
-    const monthKey = format(month, 'yyyy-MM');
-    return availableMonths.has(monthKey);
-  };
 
   // 소비와 금융 이동(이체·카드대금 등)을 나누고, 비율은 각 묶음 안에서 다시 계산
   const getCategoryGroups = () => {
@@ -288,48 +279,42 @@ export default function AnalysisPage() {
           
           {/* 월 선택 */}
           <div className="p-4">
-            <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
-              <div ref={monthPickerRef} className="relative">
-                <button
-                  onClick={() => setShowMonthPicker(!showMonthPicker)}
-                  className={`w-full flex items-center justify-between px-4 py-3 bg-white border-2 border-gray-200 hover:border-gray-300 transition-colors ${
-                    showMonthPicker ? 'rounded-t-xl' : 'rounded-xl'
-                  }`}
-                >
-                  <span className="font-semibold text-gray-900">
-                    {format(currentDate, 'yyyy년 M월', { locale: ko })}
-                  </span>
-                  <ChevronDown className={`text-gray-500 transition-transform ${showMonthPicker ? 'rotate-180' : ''}`} size={20} />
-                </button>
-
-                {showMonthPicker && (
-                  <div className="absolute left-0 right-0 top-[calc(100%-2px)] bg-white border-2 border-t border-gray-200 rounded-b-xl shadow-lg max-h-60 overflow-y-auto z-[60]">
-                    {monthsList.map((month) => {
-                      const isCurrentMonth = format(month, 'yyyy-MM') === format(currentDate, 'yyyy-MM');
-                      const hasMonthData = hasData(month);
-                      
-                      return (
-                        <button
-                          key={month.toISOString()}
-                          onClick={() => handleMonthChange(month)}
-                          disabled={!hasMonthData}
-                          className={`w-full px-4 py-3 text-left transition-colors ${
-                            !hasMonthData
-                              ? 'text-gray-300 cursor-not-allowed'
-                              : isCurrentMonth
-                              ? 'bg-[#EBF4FF] text-[#3182F6] font-medium'
-                              : 'text-gray-700 hover:bg-gray-50'
-                          }`}
-                        >
-                          {format(month, 'yyyy년 M월', { locale: ko })}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
+            <div className="flex items-center justify-between">
+              <button
+                type="button"
+                onClick={() => goToKey(prevKey)}
+                disabled={!prevKey}
+                aria-label="이전 달"
+                className="flex h-10 w-10 items-center justify-center rounded-full border-0 bg-transparent text-gray-700 outline-none active:bg-gray-100 disabled:text-gray-200 [-webkit-tap-highlight-color:transparent]"
+              >
+                <ChevronLeft size={24} />
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowMonthPicker(true)}
+                className="flex items-center gap-1 rounded-xl border-0 bg-transparent px-3 py-2 outline-none active:bg-gray-100 [-webkit-tap-highlight-color:transparent]"
+              >
+                <span className="text-lg font-bold text-gray-900">{format(currentDate, 'yyyy년 M월', { locale: ko })}</span>
+                <ChevronDown size={18} className="text-gray-400" />
+              </button>
+              <button
+                type="button"
+                onClick={() => goToKey(nextKey)}
+                disabled={!nextKey}
+                aria-label="다음 달"
+                className="flex h-10 w-10 items-center justify-center rounded-full border-0 bg-transparent text-gray-700 outline-none active:bg-gray-100 disabled:text-gray-200 [-webkit-tap-highlight-color:transparent]"
+              >
+                <ChevronRight size={24} />
+              </button>
             </div>
           </div>
+          <MonthPickerSheet
+            open={showMonthPicker}
+            available={availableMonths}
+            selected={curKey}
+            onSelect={goToKey}
+            onClose={() => setShowMonthPicker(false)}
+          />
 
           {/* 누구 기준으로 볼지 (커플 연결 후) */}
           {people.length === 2 && (

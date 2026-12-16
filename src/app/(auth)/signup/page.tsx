@@ -6,7 +6,7 @@ import { createClient } from '@/lib/supabase/client'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { UserPlus, Loader2, Check, ChevronLeft, Copy, Key } from 'lucide-react'
-import { CoupleIcon } from '@/components/icons/couple-icon'
+import { AppLogo } from '@/components/icons/app-logo'
 
 function SignupForm() {
   const [email, setEmail] = useState('')
@@ -394,7 +394,7 @@ function SignupForm() {
         {/* 로고 & 타이틀 */}
         <div className="text-center space-y-4">
           <div className="inline-flex items-center justify-center gap-3">
-            <CoupleIcon size={56} />
+            <AppLogo size={52} />
             <h1 className="text-5xl font-bold bg-gradient-to-r from-pink-500 via-purple-500 to-blue-500 bg-clip-text text-transparent">
               같이봄
             </h1>

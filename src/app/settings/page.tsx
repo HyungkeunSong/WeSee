@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { APP_VERSION } from '@/lib/version';
 import { ChevronLeft, User, Save } from "lucide-react";
 import Link from "next/link";
 
@@ -102,7 +103,7 @@ export default function SettingsPage() {
           <div className="space-y-3">
             <div className="flex justify-between items-center py-3">
               <span className="text-sm text-gray-600">버전</span>
-              <span className="text-sm font-medium text-gray-900">1.0.0</span>
+              <span className="text-sm font-medium text-gray-900">{APP_VERSION}</span>
             </div>
             <div className="flex justify-between items-center py-3">
               <span className="text-sm text-gray-600">앱 이름</span>
