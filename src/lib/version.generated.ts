@@ -2,6 +2,16 @@
 export type Release = { version: string; date: string; title: string | null; notes: string[] };
 export const RELEASES: Release[] = [
   {
+    "version": "2.3.0",
+    "date": "2026-12-16",
+    "title": null,
+    "notes": [
+      "소개 화면을 새로 꾸몄어요. 맨 위에서 바로 시작할 수 있어요",
+      "공유 미리보기 이미지를 새 로고와 문구로 바꿨어요",
+      "캡처 안내 영상 카드를 더 간단하게 정리했어요"
+    ]
+  },
+  {
     "version": "2.2.0",
     "date": "2026-12-16",
     "title": null,
@@ -39,7 +49,7 @@ export const RELEASES: Release[] = [
       "토스 앱 안에서 토스 로그인으로 바로 써요",
       "월별로 보기: 달마다 수입·지출과 카테고리 흐름을 한 화면에",
       "소비분석을 나·배우자·둘 합쳐서 따로 볼 수 있어요",
-      "캡처 올리는 법을 22초 영상으로 알려 드려요",
+      "캡처 올리는 법을 짧은 영상으로 알려 드려요",
       "배우자와 연결하기 전엔 홈과 업로드에서 연결하는 법을 바로 알려 드려요",
       "앱을 다시 열 때 지난 화면이 바로 떠요"
     ]

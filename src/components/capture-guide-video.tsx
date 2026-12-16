@@ -13,7 +13,6 @@ import { Play, X } from 'lucide-react';
 const VIDEO_SRC = `${process.env.NEXT_PUBLIC_API_BASE ?? ''}/guide/capture-guide.mp4`;
 const POSTER_SRC = '/guide/capture-guide-poster.webp';
 const THUMB_SRC = '/guide/capture-guide-thumb.webp'; // 카드 전용 가로 썸네일(카드가 이 비율을 따름), guide-video/tools/make_thumb.py
-const DURATION_LABEL = '22초';
 
 function GuideVideoSheet({ onClose }: { onClose: () => void }) {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -97,9 +96,8 @@ export function CaptureGuideVideoCard() {
             </span>
           </div>
         </div>
-        <div className="flex items-center justify-between px-3 py-2.5">
+        <div className="px-3 py-2.5">
           <span className="text-sm font-semibold text-gray-900">영상으로 보기</span>
-          <span className="text-xs text-gray-400">{DURATION_LABEL}</span>
         </div>
       </button>
 

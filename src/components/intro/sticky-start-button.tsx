@@ -5,18 +5,28 @@ import Link from 'next/link';
 
 /**
  * 하단 고정 "같이봄 시작하기".
- * 시연 폰(#app-demo)이 화면에 대부분 보이는 동안엔 내려가 숨는다 (폰의 하단 탭을 가리지 않도록).
+ * 맨 위 시작 버튼(#hero-cta)이 보이거나 시연 폰(#app-demo)이 대부분 보이는 동안엔 내려가 숨는다.
  */
 export function StickyStartButton() {
-  const [hidden, setHidden] = useState(false);
+  const [hidden, setHidden] = useState(true);
 
   useEffect(() => {
-    const demo = document.getElementById('app-demo');
-    if (!demo) return;
-    const io = new IntersectionObserver(([entry]) => setHidden(entry.intersectionRatio >= 0.55), {
-      threshold: [0, 0.55, 1],
-    });
-    io.observe(demo);
+    const targets = ['hero-cta', 'app-demo']
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => !!el);
+    if (!targets.length) return;
+    // 맨 위 시작 버튼이 보이면 중복이라 숨기고, 시연 폰이 대부분 보이면 폰 하단 탭을 가리지 않게 숨김
+    const visible = new Map<Element, boolean>();
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          visible.set(e.target, e.target.id === 'hero-cta' ? e.isIntersecting : e.intersectionRatio >= 0.55);
+        }
+        setHidden([...visible.values()].some(Boolean));
+      },
+      { threshold: [0, 0.55, 1] },
+    );
+    targets.forEach((t) => io.observe(t));
     return () => io.disconnect();
   }, []);
 
