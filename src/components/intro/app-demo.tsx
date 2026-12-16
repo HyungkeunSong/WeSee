@@ -17,6 +17,8 @@ import {
   Menu,
   ChevronUp,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Check,
   TrendingDown,
   TrendingUp,
@@ -24,13 +26,15 @@ import {
   Loader2,
 } from 'lucide-react';
 import { MonthCalendar } from '@/components/month-calendar';
+import { ProfileFilter, type FilterPerson } from '@/components/analysis/profile-filter';
+import { MiniBars } from '@/components/analysis/mini-bars';
 import {
-  DEMO_CATEGORIES,
   DEMO_DAYS,
   DEMO_MONTH,
   DEMO_PEOPLE,
-  DEMO_TOTAL_EXPENSE,
-  DEMO_TOTAL_INCOME,
+  demoCategories,
+  demoRecentExpenses,
+  demoTotals,
   DEMO_YEAR,
   dayTotals,
   type PersonKey,
@@ -309,8 +313,8 @@ export function AppDemo() {
       <div className="mt-4 flex min-h-6 items-center gap-3 text-xs text-gray-500">
         {stage === 'done' ? (
           <>
-            <span>날짜를 누르고, 내역을 위로 밀거나 탭을 눌러보세요</span>
-            <button type="button" onClick={play} className="inline-flex items-center gap-1 font-semibold text-gray-700">
+            <span className="flex-1">날짜와 사람, 아래 탭을 눌러 보세요</span>
+            <button type="button" onClick={play} className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap font-semibold text-gray-700">
               <RotateCcw size={12} /> 다시 보기
             </button>
           </>
@@ -318,7 +322,7 @@ export function AppDemo() {
           <span>화면을 보면 자동으로 시작돼요</span>
         ) : (
           <button type="button" onClick={finishNow} className="font-semibold text-gray-700">
-            건너뛰고 직접 눌러보기 ›
+            건너뛰고 직접 눌러 보기 ›
           </button>
         )}
       </div>
@@ -594,6 +598,7 @@ function UploadScreen({
 
 function AnalysisScreen({ autoScroll }: { autoScroll: boolean }) {
   const [grown, setGrown] = useState(false);
+  const [who, setWho] = useState<PersonKey | 'both'>('both');
   const scrollRef = useRef<HTMLDivElement>(null);
   const categoryRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -610,7 +615,17 @@ function AnalysisScreen({ autoScroll }: { autoScroll: boolean }) {
       window.clearTimeout(s);
     };
   }, [autoScroll]);
-  const net = DEMO_TOTAL_INCOME - DEMO_TOTAL_EXPENSE;
+
+  const people: FilterPerson[] = (['minjun', 'seoyeon'] as PersonKey[]).map((k) => ({
+    id: k,
+    name: DEMO_PEOPLE[k].name,
+    avatarUrl: DEMO_PEOPLE[k].avatar,
+  }));
+  const totals = demoTotals(who);
+  const categories = demoCategories(who);
+  const net = totals.income - totals.expense;
+  const barColor = who === 'both' ? '#3182F6' : '#A855F7';
+  const namePrefix = who === 'both' ? '' : `${DEMO_PEOPLE[who].name}님의 `;
 
   return (
     <div className="absolute inset-0 flex flex-col">
@@ -620,39 +635,67 @@ function AnalysisScreen({ autoScroll }: { autoScroll: boolean }) {
         </div>
       </div>
       <div ref={scrollRef} className="relative flex-1 overflow-y-auto overscroll-contain bg-gray-50 [scrollbar-width:none]">
+        {/* 월 선택 (시연에선 장식) */}
         <div className="p-4">
-          <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
-            <div className="flex items-center justify-between rounded-xl border-2 border-gray-200 px-4 py-3">
-              <span className="font-semibold text-gray-900">
+          <div className="flex items-center justify-between">
+            <span className="flex h-10 w-10 items-center justify-center text-gray-700">
+              <ChevronLeft size={24} />
+            </span>
+            <span className="flex items-center gap-1 px-3 py-2">
+              <span className="text-lg font-bold text-gray-900">
                 {DEMO_YEAR}년 {DEMO_MONTH}월
               </span>
-              <ChevronDown size={20} className="text-gray-500" />
-            </div>
+              <ChevronDown size={18} className="text-gray-400" />
+            </span>
+            <span className="flex h-10 w-10 items-center justify-center text-gray-200">
+              <ChevronRight size={24} />
+            </span>
           </div>
         </div>
+
+        <div className="-mt-1 px-4 pb-4">
+          <ProfileFilter people={people} value={who} onChange={(v) => setWho(v as PersonKey | 'both')} />
+        </div>
+
         <div className="space-y-3 p-4 pt-0">
-          <div className="flex items-center justify-between rounded-2xl bg-white px-4 py-3 shadow-sm ring-1 ring-gray-100">
-            <span className="text-sm font-medium text-gray-700">우리 둘의 이번 달</span>
-            <CoupleBadge compact />
-          </div>
-          <SummaryCard label="이번 달 총 지출" value={DEMO_TOTAL_EXPENSE} icon={<TrendingDown className="text-red-500" size={24} />} iconBg="bg-red-50" />
-          <SummaryCard label="이번 달 총 수입" value={DEMO_TOTAL_INCOME} icon={<TrendingUp className="text-blue-500" size={24} />} iconBg="bg-blue-50" />
+          <SummaryCard
+            label={`${namePrefix}이번 달 총 지출`}
+            value={totals.expense}
+            sub="이체·카드대금 없이 모두 실제 소비예요"
+            icon={<TrendingDown className="text-red-500" size={24} />}
+            iconBg="bg-red-50"
+          />
+          <SummaryCard
+            label={`${namePrefix}이번 달 총 수입`}
+            value={totals.income}
+            icon={<TrendingUp className="text-blue-500" size={24} />}
+            iconBg="bg-blue-50"
+          />
           <div className="rounded-2xl border border-blue-100 bg-white p-5 shadow-sm">
             <p className="mb-1 text-sm text-gray-500">순수입</p>
-            <p className="text-3xl font-bold text-[#3182F6]">{won(net)}원</p>
+            <p className={`text-3xl font-bold ${net >= 0 ? 'text-blue-600' : 'text-red-600'}`}>{won(net)}원</p>
           </div>
         </div>
+
+        {/* 월별로 보기 진입 카드 (시연에선 장식) */}
+        <div className="p-4 pt-0">
+          <div className="flex w-full items-center gap-4 rounded-2xl border border-gray-100 bg-white px-5 py-4 shadow-sm">
+            <MiniBars values={demoRecentExpenses(who)} color={barColor} />
+            <span className="flex-1 text-left font-semibold text-gray-900">월별로 보기</span>
+            <ChevronRight size={20} className="text-gray-400" />
+          </div>
+        </div>
+
         <div ref={categoryRef} className="p-4 pt-0">
           <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
             <div className="border-b border-gray-100 px-5 py-4">
               <div className="flex items-baseline justify-between">
                 <h4 className="text-lg font-bold text-gray-900">카테고리별 소비</h4>
-                <span className="text-sm font-semibold text-gray-500">{won(DEMO_TOTAL_EXPENSE)}원</span>
+                <span className="text-sm font-semibold text-gray-500">{won(totals.expense)}원</span>
               </div>
-              <CoupleBadge />
             </div>
             <div className="divide-y divide-gray-100">
-              {DEMO_CATEGORIES.map((c, i) => (
+              {categories.map((c, i) => (
                 <div key={c.name} className="px-5 py-4">
                   <div className="mb-2 flex items-center justify-between">
                     <span className="font-medium text-gray-900">{c.name}</span>
@@ -661,8 +704,8 @@ function AnalysisScreen({ autoScroll }: { autoScroll: boolean }) {
                   <div className="flex items-center gap-2">
                     <div className="h-2 flex-1 overflow-hidden rounded-full bg-gray-100">
                       <div
-                        className="h-full rounded-full bg-[#3182F6] transition-[width] duration-700 ease-out"
-                        style={{ width: grown ? `${c.percentage}%` : '0%', transitionDelay: `${i * 50}ms` }}
+                        className="h-full rounded-full transition-[width] duration-700 ease-out"
+                        style={{ width: grown ? `${c.percentage}%` : '0%', background: barColor, transitionDelay: `${i * 50}ms` }}
                       />
                     </div>
                     <span className="w-12 text-right text-sm font-medium text-gray-500">{c.percentage}%</span>
@@ -677,32 +720,28 @@ function AnalysisScreen({ autoScroll }: { autoScroll: boolean }) {
   );
 }
 
-/** 민준·서연 두 사람 합산임을 보여주는 표시 */
-function CoupleBadge({ compact = false }: { compact?: boolean }) {
-  return (
-    <div className={`flex items-center gap-2 ${compact ? '' : 'mt-2'}`}>
-      <div className="flex -space-x-2">
-        {(['minjun', 'seoyeon'] as PersonKey[]).map((k) => (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img key={k} src={DEMO_PEOPLE[k].avatar} alt="" className="h-6 w-6 rounded-full object-cover ring-2 ring-white" />
-        ))}
-      </div>
-      <span className="text-xs text-gray-500">
-        {DEMO_PEOPLE.minjun.name} + {DEMO_PEOPLE.seoyeon.name} 합산
-      </span>
-    </div>
-  );
-}
-
-function SummaryCard({ label, value, icon, iconBg }: { label: string; value: number; icon: React.ReactNode; iconBg: string }) {
+function SummaryCard({
+  label,
+  value,
+  sub,
+  icon,
+  iconBg,
+}: {
+  label: string;
+  value: number;
+  sub?: string;
+  icon: React.ReactNode;
+  iconBg: string;
+}) {
   return (
     <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
-      <div className="flex items-center justify-between">
-        <div>
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
           <p className="mb-1 text-sm text-gray-500">{label}</p>
           <p className="text-3xl font-bold text-gray-900">{won(value)}원</p>
+          {sub && <p className="mt-1 h-4 truncate text-xs leading-4 text-gray-400">{sub}</p>}
         </div>
-        <div className={`flex h-12 w-12 items-center justify-center rounded-full ${iconBg}`}>{icon}</div>
+        <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${iconBg}`}>{icon}</div>
       </div>
     </div>
   );

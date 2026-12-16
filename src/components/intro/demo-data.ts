@@ -54,19 +54,55 @@ const ALL = dayTotals();
 export const DEMO_TOTAL_EXPENSE = Object.values(ALL).reduce((s, d) => s + d.expense, 0);
 export const DEMO_TOTAL_INCOME = Object.values(ALL).reduce((s, d) => s + d.income, 0);
 
-// 카테고리 비율 → 금액 (합계가 총지출과 정확히 일치하도록 마지막 항목에서 보정)
-const CATEGORY_SHARE: Array<[string, number]> = [
-  ['식비', 0.31], ['쇼핑', 0.14], ['주거·통신', 0.12], ['카페·간식', 0.09], ['생활', 0.08],
-  ['취미·여가', 0.08], ['교통·자동차', 0.07], ['의료·건강', 0.04], ['여행·숙박', 0.04], ['미용', 0.03],
-];
-export const DEMO_CATEGORIES: Array<{ name: string; amount: number; percentage: number }> = (() => {
+// 사람별 카테고리 비율 → 금액 (각자 합계가 그 사람 총지출과 정확히 일치하도록 마지막 항목에서 보정)
+const CATEGORY_SHARE: Record<PersonKey, Array<[string, number]>> = {
+  minjun: [
+    ['식비', 0.30], ['교통·자동차', 0.13], ['주거·통신', 0.13], ['쇼핑', 0.10], ['취미·여가', 0.11],
+    ['카페·간식', 0.07], ['생활', 0.07], ['의료·건강', 0.04], ['여행·숙박', 0.04], ['미용', 0.01],
+  ],
+  seoyeon: [
+    ['식비', 0.32], ['쇼핑', 0.18], ['카페·간식', 0.11], ['주거·통신', 0.11], ['생활', 0.09],
+    ['미용', 0.05], ['취미·여가', 0.05], ['의료·건강', 0.04], ['여행·숙박', 0.04], ['교통·자동차', 0.01],
+  ],
+};
+
+export type DemoCategory = { name: string; amount: number; percentage: number };
+
+function personCategories(who: PersonKey): Map<string, number> {
+  const total = Object.values(dayTotals([who])).reduce((s, d) => s + d.expense, 0);
+  const shares = CATEGORY_SHARE[who];
+  const out = new Map<string, number>();
   let acc = 0;
-  return CATEGORY_SHARE.map(([name, share], i) => {
-    const amount =
-      i === CATEGORY_SHARE.length - 1
-        ? DEMO_TOTAL_EXPENSE - acc
-        : Math.round((DEMO_TOTAL_EXPENSE * share) / 100) * 100;
+  shares.forEach(([name, share], i) => {
+    const amount = i === shares.length - 1 ? total - acc : Math.round((total * share) / 100) * 100;
     acc += amount;
-    return { name, amount, percentage: Math.round((amount / DEMO_TOTAL_EXPENSE) * 100) };
-  }).sort((a, b) => b.amount - a.amount);
-})();
+    out.set(name, amount);
+  });
+  return out;
+}
+
+/** 'both' 또는 한 사람의 카테고리별 소비 (많은 순) */
+export function demoCategories(who: PersonKey | 'both'): DemoCategory[] {
+  const sum = new Map<string, number>();
+  for (const p of who === 'both' ? (['minjun', 'seoyeon'] as PersonKey[]) : [who]) {
+    for (const [name, amount] of personCategories(p)) sum.set(name, (sum.get(name) ?? 0) + amount);
+  }
+  const total = [...sum.values()].reduce((s, v) => s + v, 0);
+  return [...sum.entries()]
+    .map(([name, amount]) => ({ name, amount, percentage: Math.round((amount / total) * 100) }))
+    .sort((a, b) => b.amount - a.amount);
+}
+
+export const DEMO_CATEGORIES = demoCategories('both');
+
+/** 'both' 또는 한 사람의 이번 달 합계 */
+export function demoTotals(who: PersonKey | 'both') {
+  const t = Object.values(dayTotals(who === 'both' ? undefined : [who]));
+  return { expense: t.reduce((s, d) => s + d.expense, 0), income: t.reduce((s, d) => s + d.income, 0) };
+}
+
+/** 월별로 보기 카드의 작은 막대용: 최근 6개월 지출 (마지막이 이번 달) */
+export function demoRecentExpenses(who: PersonKey | 'both'): number[] {
+  const now = demoTotals(who).expense;
+  return [0.92, 1.08, 0.97, 1.12, 0.95, 1].map((r) => Math.round(now * r));
+}

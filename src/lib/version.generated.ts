@@ -2,6 +2,14 @@
 export type Release = { version: string; date: string; title: string | null; notes: string[] };
 export const RELEASES: Release[] = [
   {
+    "version": "2.3.1",
+    "date": "2026-12-16",
+    "title": null,
+    "notes": [
+      "소개 화면 시연의 소비분석을 지금 화면과 똑같이 맞췄어요. 민준·서연 얼굴을 눌러 한 사람씩 볼 수 있어요"
+    ]
+  },
+  {
     "version": "2.3.0",
     "date": "2026-12-16",
     "title": null,
