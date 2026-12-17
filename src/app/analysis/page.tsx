@@ -310,22 +310,23 @@ export default function AnalysisPage() {
           {/* 데이터 없을 때 안내 배너 */}
           {hasNoData && showBanner && (
             <div className="px-4 pb-4">
-              <div className="bg-[#EBF4FF] rounded-xl p-4 flex items-center gap-3">
-                <div className="w-10 h-10 bg-[#3182F6] rounded-full flex items-center justify-center flex-shrink-0">
-                  <Upload size={18} className="text-white" />
-                </div>
-                <p className="text-base text-gray-700 flex-1">
-                  토스 캡처를 올려 보세요
-                </p>
+              <div className="bg-[#EBF4FF] rounded-xl pl-4 pr-2 py-3 flex items-center gap-1">
                 <button
                   onClick={() => router.push('/upload')}
-                  className="text-base font-semibold text-[#3182F6] hover:text-[#1C6DD0] whitespace-nowrap"
+                  className="flex-1 min-w-0 flex items-center gap-3 text-left"
                 >
-                  올리기
+                  <span className="w-9 h-9 bg-[#3182F6] rounded-full flex items-center justify-center flex-shrink-0">
+                    <Upload size={17} className="text-white" />
+                  </span>
+                  <span className="text-[15px] font-semibold text-gray-800 whitespace-nowrap">
+                    토스 캡처를 올려 보세요
+                  </span>
+                  <ChevronRight size={18} className="text-[#3182F6] flex-shrink-0 -ml-1" />
                 </button>
                 <button
                   onClick={() => setShowBanner(false)}
-                  className="p-1 text-gray-400 hover:text-gray-600"
+                  aria-label="안내 닫기"
+                  className="p-2 text-gray-400 hover:text-gray-600 flex-shrink-0"
                 >
                   <X size={18} />
                 </button>

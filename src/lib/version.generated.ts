@@ -2,6 +2,14 @@
 export type Release = { version: string; date: string; title: string | null; notes: string[] };
 export const RELEASES: Release[] = [
   {
+    "version": "2.4.2",
+    "date": "2026-12-17",
+    "title": null,
+    "notes": [
+      "소비분석의 '토스 캡처를 올려 보세요' 안내가 좁은 화면에서도 한 줄로 보여요. 안내를 누르면 바로 올리기로 가요"
+    ]
+  },
+  {
     "version": "2.4.1",
     "date": "2026-12-16",
     "title": null,
