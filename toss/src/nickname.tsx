@@ -4,6 +4,7 @@
  */
 import { useState } from 'react';
 import { useUpdateProfile } from '@/hooks/useProfile';
+import { track } from '@/lib/platform';
 
 export function NicknameScreen() {
   const [name, setName] = useState('');
@@ -12,11 +13,13 @@ export function NicknameScreen() {
   const trimmed = name.trim();
 
   const submit = async () => {
-    if (!trimmed) return;
+    if (!trimmed || update.isPending) return;
     setError('');
     try {
       await update.mutateAsync({ name: trimmed });
+      track('event', 'nickname_saved');
     } catch {
+      track('event', 'nickname_save_fail');
       setError('저장하지 못했어요. 다시 시도해 주세요.');
     }
   };
@@ -34,7 +37,7 @@ export function NicknameScreen() {
           autoFocus
           value={name}
           onChange={(e) => setName(e.target.value)}
-          onKeyDown={(e) => e.key === 'Enter' && submit()}
+          onKeyDown={(e) => e.key === 'Enter' && !e.nativeEvent.isComposing && submit()}
           maxLength={20}
           placeholder="예: 민준"
           className="mt-8 w-full border-b-2 border-gray-200 py-3 text-xl text-gray-900 outline-none focus:border-[#3182F6]"

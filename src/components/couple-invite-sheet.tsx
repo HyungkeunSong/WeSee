@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { X, UserPlus, Key, Copy, Check, Loader2, Send, PartyPopper } from 'lucide-react'
-import { COUPLE_STATUS_KEY, useCoupleStatus } from '@/hooks/useCoupleStatus'
+import { COUPLE_STATUS_KEY, markCoupleJoined, useCoupleStatus } from '@/hooks/useCoupleStatus'
 import { copyInvite, sendInvite } from '@/lib/couple/share'
 
 export type SheetStep = 'select' | 'generate' | 'join' | 'done'
@@ -100,6 +100,7 @@ export function CoupleInviteSheet({ isOpen, onClose, onSuccess, initialStep = 's
         body: JSON.stringify({ inviteCode: joinCode }),
       })
       if (response.ok) {
+        markCoupleJoined()
         await queryClient.invalidateQueries({ queryKey: COUPLE_STATUS_KEY })
         setStep('done')
       } else {

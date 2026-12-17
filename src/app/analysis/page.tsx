@@ -1,7 +1,7 @@
 'use client';
 
 import { apiFetch } from '@/lib/api';
-import { goToLogin } from '@/lib/platform';
+import { goToLogin, track } from '@/lib/platform';
 import { useState, useEffect } from 'react';
 import { format } from 'date-fns';
 import { ko } from 'date-fns/locale';
@@ -61,6 +61,7 @@ const InlineLoader = () => (
 export default function AnalysisPage() {
   const today = new Date();
   const router = useRouter();
+  useEffect(() => track('screen', 'analysis_view'), []);
   
   const [currentDate, setCurrentDate] = useState<Date>(today);
   const [financialData, setFinancialData] = useState<FinancialRecordsResponse | null>(null);
@@ -312,7 +313,10 @@ export default function AnalysisPage() {
             <div className="px-4 pb-4">
               <div className="bg-[#EBF4FF] rounded-xl pl-4 pr-2 py-3 flex items-center gap-1">
                 <button
-                  onClick={() => router.push('/upload')}
+                  onClick={() => {
+                    track('click', 'analysis_upload_banner_click');
+                    router.push('/upload');
+                  }}
                   className="flex-1 min-w-0 flex items-center gap-3 text-left"
                 >
                   <span className="w-9 h-9 bg-[#3182F6] rounded-full flex items-center justify-center flex-shrink-0">

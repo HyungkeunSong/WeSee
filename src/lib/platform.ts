@@ -18,7 +18,14 @@ export interface PlatformHooks {
   shareInvite?: (inviteCode: string) => Promise<void>
   /** 앨범에서 사진 고르기. null이면 기본 file input 사용 */
   pickImages?: ((maxCount: number) => Promise<File[]>) | null
+  /** 이벤트 로그 (토스 Analytics) */
+  logEvent?: (type: TrackType, logName: string, params: TrackParams) => void
+  /** 세션을 새로 받아 온다 (API가 401일 때) */
+  refreshAuth?: () => Promise<void>
 }
+
+export type TrackType = 'screen' | 'click' | 'impression' | 'event'
+export type TrackParams = Record<string, string | number | boolean | null | undefined>
 
 export const platformHooks: PlatformHooks = {}
 
@@ -38,4 +45,17 @@ export function hardNavigate(path: string) {
 export function reloadPage() {
   if (IS_TOSS && platformHooks.reload) return platformHooks.reload()
   window.location.reload()
+}
+
+/**
+ * 이벤트 로그. 토스 빌드에서만 토스 Analytics로 보내고 웹에서는 아무것도 하지 않는다.
+ * 금액·가맹점·이름 같은 개인 정보는 넣지 않는다 (개수·단계·결과만).
+ */
+export function track(type: TrackType, logName: string, params: TrackParams = {}) {
+  if (!IS_TOSS || !platformHooks.logEvent) return
+  try {
+    platformHooks.logEvent(type, logName, params)
+  } catch {
+    // 로그 실패는 무시
+  }
 }

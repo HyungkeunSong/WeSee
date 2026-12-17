@@ -1,7 +1,7 @@
 'use client';
 
 import { apiFetch } from '@/lib/api';
-import { goToLogin } from '@/lib/platform';
+import { goToLogin, track } from '@/lib/platform';
 /**
  * 업로드 진행 상태 전역 저장소
  *
@@ -45,6 +45,9 @@ const listeners = new Set<() => void>();
 let uploadedPaths: string[] | null = null;
 
 function setState(patch: Partial<UploadState>) {
+  if (patch.phase?.kind === 'error' && state.phase.kind !== 'error') {
+    track('event', 'upload_fail', { image_count: state.images.length });
+  }
   state = { ...state, ...patch };
   listeners.forEach((l) => l());
 }
@@ -112,6 +115,7 @@ async function waitForSave(getUpdatedAt: () => Promise<string | null>, prevUpdat
 /** 저장이 끝난 뒤: 토스 합계와 다르면 확인 화면, 같으면 완료 */
 function showSaved({ year, month, data }: { year: number; month: number; data: FinancialData }) {
   localStorage.setItem('currentMonth', `${year}-${month}`);
+  track('event', 'upload_complete', { image_count: state.images.length, total_matched: data.check?.totalMatched === true });
   if (data.check?.totalMatched !== true) {
     setState({ phase: { kind: 'review', year, month, data } });
     return;
@@ -175,6 +179,7 @@ export const uploadActions = {
   async start(picked?: { year: number; month: number }) {
     if (state.phase.kind === 'processing') return;
     const step = (n: number) => setState({ phase: { kind: 'processing', step: n } });
+    if (!picked) track('click', 'upload_start', { image_count: state.images.length });
     step(1);
 
     try {

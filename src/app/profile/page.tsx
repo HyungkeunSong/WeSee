@@ -5,6 +5,7 @@ import { IS_TOSS, platformHooks } from '@/lib/platform';
 import { useState, useEffect, useRef } from 'react';
 import { ChevronLeft, Copy, Check, UserPlus, Camera, Share2, Send, Clock } from 'lucide-react';
 import Link from 'next/link';
+import { markCoupleJoined } from '@/hooks/useCoupleStatus';
 import { createClient } from '@/lib/supabase/client';
 import { useProfile, useUpdateProfile } from '@/hooks/useProfile';
 import { CoupleConnectionGuide } from '@/components/couple-connection-guide';
@@ -195,6 +196,7 @@ export default function ProfilePage() {
       });
       const data = await response.json();
       if (response.ok) {
+        markCoupleJoined();
         setJoinSuccess(true);
         setInputInviteCode('');
         await loadCoupleStatus();

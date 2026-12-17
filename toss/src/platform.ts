@@ -2,6 +2,7 @@
  * 공유 화면 코드가 쓰는 플랫폼 기능(@/lib/platform의 platformHooks)을 토스 SDK로 채운다.
  */
 import {
+  Analytics,
   Environment,
   SafeAreaInsets,
   fetchAlbumItems,
@@ -10,6 +11,7 @@ import {
 } from '@apps-in-toss/web-framework';
 import { platformHooks } from '@/lib/platform';
 import { TOSS_APP_NAME } from '@/lib/toss/config';
+import { ensureSession } from './auth';
 
 const safe = <T,>(fn: () => T): T | undefined => {
   try {
@@ -35,6 +37,17 @@ async function dataUriToFile(dataUri: string, name: string): Promise<File> {
 }
 
 export function installPlatformHooks() {
+  platformHooks.refreshAuth = () => ensureSession(true);
+  platformHooks.logEvent = (type, logName, params) => {
+    const p = { log_name: logName, ...params };
+    const sent =
+      type === 'screen' ? Analytics.screen(p)
+      : type === 'click' ? Analytics.click(p)
+      : type === 'impression' ? Analytics.impression(p)
+      : Analytics.log({ log_name: logName, log_type: 'event', params });
+    void sent?.catch(() => {});
+  };
+
   platformHooks.shareInvite = async (inviteCode) => {
     const link = await getTossShareLink(`intoss://${TOSS_APP_NAME}/invite?code=${encodeURIComponent(inviteCode)}`);
     await share({ message: `같이봄에서 우리 가계부를 같이 봐요.\n초대 코드: ${inviteCode}\n${link}` });

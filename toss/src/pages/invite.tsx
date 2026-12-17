@@ -2,6 +2,7 @@
  * 초대 수락 (토스 전용). intoss://gachibom/invite?code=XXXXXX 로 들어오거나 코드를 직접 입력한다.
  * 웹의 /invite/[code]와 달리 로그인 이동이 없다(토스 계정으로 이미 인증됨).
  */
+import { markCoupleJoined } from '@/hooks/useCoupleStatus';
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
@@ -33,6 +34,7 @@ export default function TossInvitePage() {
     }).catch(() => null);
     const body = await res?.json().catch(() => ({}));
     if (res?.ok) {
+      markCoupleJoined();
       setStatus('done');
       await queryClient.invalidateQueries();
       setTimeout(() => navigate('/', { replace: true }), 900);

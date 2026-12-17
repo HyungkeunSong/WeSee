@@ -27,6 +27,11 @@ if (import.meta.env.DEV && mockMode !== null) installMock(mockMode);
 
 applySafeArea();
 installPlatformHooks();
+if (import.meta.env.DEV && mockMode !== null) {
+  // 목 모드: 토스 인증·Analytics가 없으니 재인증은 끄고 로그는 콘솔로
+  platformHooks.refreshAuth = undefined;
+  platformHooks.logEvent = (type, logName, params) => console.info('[track]', type, logName, params);
+}
 
 function Centered({ children }: { children: ReactNode }) {
   return <div className="fixed inset-0 flex flex-col items-center justify-center gap-4 bg-white px-8 text-center">{children}</div>;

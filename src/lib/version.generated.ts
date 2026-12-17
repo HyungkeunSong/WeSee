@@ -2,6 +2,15 @@
 export type Release = { version: string; date: string; title: string | null; notes: string[] };
 export const RELEASES: Release[] = [
   {
+    "version": "2.5.0",
+    "date": "2026-12-17",
+    "title": null,
+    "notes": [
+      "토스에서 처음 들어와 이름을 등록할 때 '저장하지 못했어요'가 몇 번 뜨던 문제를 고쳤어요",
+      "토스 앱에서 어떤 기능을 많이 쓰는지 볼 수 있게 사용 기록을 남겨요. 금액·이름 같은 내용은 남기지 않아요"
+    ]
+  },
+  {
     "version": "2.4.2",
     "date": "2026-12-17",
     "title": null,
